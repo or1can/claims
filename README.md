@@ -75,7 +75,7 @@ Five invocation surfaces, same underlying checks:
   never by pattern-matching the claim's own wording. Advisory only: its
   verdict never blocks a commit, and the check that feeds it blocks one
   only from a project that lists it under `[hook] fail_on_unmarked`.
-- **The `reading-agent` subagent.** Handed up to five findings that share
+- **The `reading-agent` subagent.** Handed up to ten findings that share
   subjects at a time by the skill, it reads each finding's section,
   sentence or doc comment and every file it names in full, and reports a
   verdict per claim with evidence, for the session to decide whether to

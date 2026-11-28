@@ -203,11 +203,11 @@ step's detail follows it.
    of one. Never pack unrelated findings together to fill a reading
    batch. A reading batch holds findings from one root only.
 
-   A reading batch holds at most **5 findings**. The cap is set by the
-   reading agent's golden runs of whole reading batches: a batch of 5
-   passed the bar ADR 0021 set then, in 60 runs, and a batch of 10 did
-   not (the plugin's `docs/reading-agent.md` records the runs). It stays
-   at 5 until runs under ADR 0022's bar, which replaced it, are made. A group
+   A reading batch holds at most **10 findings**. The cap is set by the
+   reading agent's golden runs of whole reading batches: batches of 5
+   and of 10 both passed ADR 0022's bar, in 200 runs each, and 10 is the
+   largest size it measures (the plugin's `docs/reading-agent.md`
+   records the runs). A group
    larger than the cap is split, keeping together the findings that
    share the most subjects.
 
