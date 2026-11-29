@@ -273,10 +273,15 @@ step's detail follows it.
    names to another.
 
    Hand the agent that finding again with those trees, and the
-   `tree_line` each was named from, without the rest of its reading
-   batch. Several such findings that share subjects may go together,
-   grouped as in step 2. Every other finding's verdicts from the first
-   pass stand.
+   `tree_line` each was named from, alone: one call per finding, even
+   when several that need trees share subjects. No golden run has
+   batched a reading that needs trees, and a reading batch is only as
+   large as a golden run proves (ADR 0021), so the proven size here is
+   one. A finding with several trees, sent in a batch, has been seen to
+   come back with none of them opened, and `check-reading` doesn't hold
+   `read` to trees, so that can reach a mark. A golden run that batches
+   readings needing trees and passes ADR 0022's bar would lift this.
+   Every other finding's verdicts from the first pass stand.
 
 6. **Read the evidence.** Read each object's evidence, the kind
    evidence included: a claim read at an old tree on weak evidence is
