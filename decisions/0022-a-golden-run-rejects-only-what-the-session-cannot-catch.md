@@ -41,6 +41,23 @@ under them. The bar is otherwise unchanged: the bound on problems not
 caught and the cost comparison, over a size's calls together, against the
 same findings alone. This amendment relaxes nothing in it.
 
+Amended again by the runs it fixed, which set the cap at 10. All 1,000
+ran on 27 and 28 November 2026 on `claude-sonnet-5-5`, Claude Code
+2.1.311, effort medium, with auto-update off, under one contract digest.
+No call failed, so none was discarded. Each of the ten findings was read
+alone 60 times, and every reading returned a report, so none was run
+again. Size 5, 100 calls each of `5a` and `5b`, had no problem not
+caught, a bound of 0.0030 against 0.0050 alone, and cost 10,300 tokens
+per finding with its 4 re-sends, against 32,975 alone, so it passed.
+Size 10, 200 calls of `10`, had one problem not caught in 2,000
+readings, a bound of 0.0015, and cost 7,675 tokens per finding with its
+18 re-sends, so it passed too, and the cap is the larger size. Its one
+problem not caught was a `true` claim citing a file no `Read` call had
+opened. In one other call the array held a trailing comma, so it was no
+JSON array and each of its ten findings had a caught `matching` problem.
+Nothing was run again and no part of the bar was changed after the
+result. `docs/reading-agent.md` holds the runs.
+
 ## Context
 
 0021's bar rejected a size on any one rejecting problem. The agent

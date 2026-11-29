@@ -11,6 +11,14 @@ reached you, not just that one was pushed upstream.
 
 ## [Unreleased]
 
+## [0.38.2] - 2026-11-28
+
+- Changed: the check-claims skill's reading batches are capped at 10
+  findings, up from 5. Batches of 5 and of 10 both passed the golden runs
+  under [ADR 0022](decisions/0022-a-golden-run-rejects-only-what-the-session-cannot-catch.md)'s
+  bar, so a commit raising many findings that share subjects costs fewer
+  reading-agent calls.
+
 ## [0.38.1] - 2026-11-27
 
 - Changed: the check-claims skill's reading batches stay capped at 5

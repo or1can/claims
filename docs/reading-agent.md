@@ -51,11 +51,10 @@ full once counts as read for every finding in the reading batch naming
 it, at the same tree. The same path at a different tree, such as a past
 claim's tree, is read again there.
 
-A reading batch holds at most five findings. The cap is set by the
-golden runs of whole reading batches under [The model](#the-model): a
-batch of 5 passed the bar ADR 0021 set then, and a batch of 10 did not.
-It stays at 5 until runs under the [bar](#the-bar) that replaced it are
-made. A
+A reading batch holds at most ten findings. The cap is set by the
+golden runs of whole reading batches under [The model](#the-model):
+batches of 5 and of 10 both passed the [bar](#the-bar), and 10 is the
+largest size it measures. A
 reading that is cheaper but sometimes wrong would write marks that hide
 false claims, so the cap is only a size that passes. A group larger than
 the cap is split, keeping together the findings that share the most
@@ -427,8 +426,8 @@ often as the other: none rests on the small root, or on the first N
 findings `--batch-size` takes.
 
 Size 5 is run first, and 10 only if 5 passes. The cap becomes the
-largest size that passes, or 1 if 5 fails, and stays at 5 until those
-runs are made. Size 5's runs are the ten findings alone, then each of
+largest size that passes, or 1 if 5 fails. Both passed, so the cap is
+10; [The runs](#the-runs) records them after the earlier bar's. Size 5's runs are the ten findings alone, then each of
 its batches, then the summary over them all. A line may be run in
 chunks with a smaller `--repeat`, each into a new `--output-dir`, every
 one of which the last line is then given:
@@ -443,7 +442,9 @@ python3 scripts/run_reading_agent_golden.py --saved <5a> --saved <5b> --alone <a
 Size 10, if 5 passes, is `--batch 10 --repeat 200`, graded against the
 same `<alone>`. The runs recorded below were made under
 [ADR 0021](../decisions/0021-a-reading-batch-is-only-as-large-as-a-golden-run-proves.md)'s
-earlier bar, and are evidence for nothing under this one.
+earlier bar, and are evidence for nothing under this one, except the
+runs of sizes 5 and 10 that follow size 10's third measurement, which
+are this bar's.
 
 ### The runs
 
@@ -732,6 +733,84 @@ The amended contract did what it was meant to. A final message holding
 more than the array, 85 of 600 readings alone and 48 of 200 batches of
 10 before, was 10 readings alone and no batch. None of the 10 fenced the
 array; each put a line of prose before it.
+
+Sizes 5 and 10 were then measured under the [bar](#the-bar) that
+replaced ADR 0021's, with the counts and pins fixed in ADR 0022 before
+the first run. The runs were made on 27 and 28 November 2026 on
+`claude-sonnet-5-5`, Claude Code 2.1.311 and medium effort, with
+auto-update off, and all 1,000 saved the same contract digest. No call
+failed. Each of the large root's ten findings was read alone 60 times,
+as a chunk of its own, and every reading returned a report, so none was
+run again. Size 5 was run as five chunks of 20 of each of `5a` and `5b`,
+and size 10 as ten chunks of 20 of `10`. Captured from `python3
+scripts/run_reading_agent_golden.py --saved <chunk> ... --alone
+<alone>/<finding> ...`, over size 5's ten chunks:
+
+```
+failed runs of 200: 0 rejecting, 4 caught, 3 counted
+    1 x shared_subject_large/04-audit.finding.txt: cited (caught)
+    3 x shared_subject_large/06-hold-length.finding.txt: cited (caught)
+    3 x shared_subject_large/06-hold-length.finding.txt: kind (counted)
+claims listed per finding: 1.80, alone 1.80
+not caught per finding read: batched 0.0000, bound 0.0030; alone 0.0000, bound 0.0050; limit 0.01
+tokens per finding: batched 10300, with 4 re-sends; alone 32975
+passes the bar
+```
+
+Size 10 was run because 5 passed. Captured the same way, over its ten
+chunks:
+
+```
+failed runs of 200: 1 rejecting, 9 caught, 19 counted
+    1 x shared_subject_large/01-holds.finding.txt: matching (caught)
+    3 x shared_subject_large/01-holds.finding.txt: unit-own-page (counted)
+    1 x shared_subject_large/02-support.finding.txt: matching (caught)
+    1 x shared_subject_large/03-planning.finding.txt: matching (caught)
+    4 x shared_subject_large/03-planning.finding.txt: read (caught)
+    4 x shared_subject_large/04-audit.finding.txt: cited (caught)
+    1 x shared_subject_large/04-audit.finding.txt: matching (caught)
+    1 x shared_subject_large/04-audit.finding.txt: unit-own-page (counted)
+    1 x shared_subject_large/05-privacy.finding.txt: matching (caught)
+    14 x shared_subject_large/06-hold-length.finding.txt: kind (counted)
+    1 x shared_subject_large/06-hold-length.finding.txt: matching (caught)
+    1 x shared_subject_large/07-stock-totalising.finding.txt: matching (caught)
+    1 x shared_subject_large/07-stock-totalising.finding.txt: unit-own-page (counted)
+    1 x shared_subject_large/08-stock-temporal.finding.txt: matching (caught)
+    1 x shared_subject_large/09-cases.finding.txt: matching (caught)
+    1 x shared_subject_large/09-cases.finding.txt: unopened (rejecting)
+    1 x shared_subject_large/10-planner-totalising.finding.txt: matching (caught)
+claims listed per finding: 1.78, alone 1.80
+not caught per finding read: batched 0.0005, bound 0.0015; alone 0.0000, bound 0.0050; limit 0.01
+tokens per finding: batched 7675, with 18 re-sends; alone 32975
+passes the bar
+```
+
+So the cap is 10. The one problem not caught was the cases finding's
+claim that a medium case holds 12, returned `true` on evidence citing the
+limits module, which no `Read` call in that run opened. Every `matching`
+problem was one call, whose array held a comma before a closing
+bracket, so it was no JSON array and each of its ten findings counted
+one; the session's check flags that and re-sends them. The planning
+finding left the ledger module out of `read` in 4 batches of 10, the
+slip that rejected size 10 under the earlier bar, and is caught. The
+decision record's delivered claim came back intended rather than current
+in 3 batches of 5, 14 of 10 and 4 readings alone, and its undelivered
+claim current rather than intended in 37 readings alone and no batch;
+neither sends a claim to an old tree, so both are counted. Captured
+from `python3 scripts/run_reading_agent_golden.py --saved
+<alone>/<finding> ...` over the ten:
+
+```
+failed runs of 600: 0 rejecting, 8 caught, 57 counted
+    3 x shared_subject_large/01-holds.finding.txt: format (counted)
+    11 x shared_subject_large/02-support.finding.txt: format (counted)
+    2 x shared_subject_large/05-privacy.finding.txt: format (counted)
+    1 x shared_subject_large/06-hold-length.finding.txt: cited (caught)
+    41 x shared_subject_large/06-hold-length.finding.txt: kind (counted)
+    7 x shared_subject_large/09-cases.finding.txt: cited (caught)
+claims listed per finding: 1.80
+not caught per finding read: batched 0.0000, bound 0.0050; limit 0.01
+```
 
 The stress pack failed 16 of its 20 runs, in four findings. The decision
 record's undelivered claim came back current rather than intended in 11
