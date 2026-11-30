@@ -46,6 +46,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 from scripts.run_reading_agent_golden import (  # noqa: E402
     ALONE_COUNT,
+    ARMS,
     BATCH,
     BATCHES,
     BATCHED_RUNS,
@@ -848,20 +849,24 @@ class RealisticBatchTest(unittest.TestCase):
                 self.assertTrue(Path(named).is_dir(), named)
 
 
+def _large_batches() -> dict[str, tuple[str, ...]]:
+    return {name: b for name, b in BATCHES.items() if name not in ARMS}
+
+
 class NamedBatchTest(unittest.TestCase):
     """The reading batches of the large root a size's cap rests on."""
 
     def test_size_five_is_two_batches_and_size_ten_one(self) -> None:
-        self.assertEqual(sorted((len(b), name) for name, b in BATCHES.items()), [(5, "5a"), (5, "5b"), (10, "10")])
+        self.assertEqual(sorted((len(b), name) for name, b in _large_batches().items()), [(5, "5a"), (5, "5b"), (10, "10")])
 
     def test_a_sizes_batches_hold_every_finding_of_the_root_exactly_once(self) -> None:
         everything = sorted(f.name for f in _findings(LARGE))
-        for size in {len(b) for b in BATCHES.values()}:
-            held = [name for b in BATCHES.values() if len(b) == size for name in b]
+        for size in {len(b) for b in _large_batches().values()}:
+            held = [name for b in _large_batches().values() if len(b) == size for name in b]
             self.assertEqual(sorted(held), everything, size)
 
     def test_each_batch_is_joined_by_shared_subjects_as_the_skill_joins_one(self) -> None:
-        subjects = {f.name: set(f.subjects) for f in _findings(LARGE)}
+        subjects = {f.name: set(f.subjects) for d in (LARGE, UNIT) for f in _findings(d)}
         for name, batch in BATCHES.items():
             joined = {batch[0]}
             while more := {n for n in batch if n not in joined and subjects[n] & set().union(*(subjects[j] for j in joined))}:
@@ -876,6 +881,31 @@ class NamedBatchTest(unittest.TestCase):
         others = {x for f in batch for x in f.expected.get("kinds", {})}
         for f in batch:
             self.assertLessEqual({x for x in others if x not in _unit(f)}, set(f.expected["elsewhere"]), f.name)
+
+
+class ArmTest(unittest.TestCase):
+    """The named batches of #298's root, each a question its runs answer on
+    their own (ADR 0022's #298 amendment), and the calls each is run."""
+
+    def setUp(self) -> None:
+        self.found = {f.name.split("/")[1].split(".")[0]: f for f in _findings(UNIT)}
+        self.unit = self.found["01-status"]
+        self.carrying = {name for name, f in self.found.items() if _trees(f)}
+
+    def _stems(self, arm: str) -> set[str]:
+        return {name.split("/")[1].split(".")[0] for name in BATCHES[arm]}
+
+    def test_the_arms_and_their_calls_are_fixed(self) -> None:
+        self.assertEqual(ARMS, {"first": 300, "resend": 200, "resend-large": 300})
+        self.assertTrue(all(name.startswith(f"{UNIT.name}/") for arm in ARMS for name in BATCHES[arm]))
+
+    def test_the_first_pass_is_the_unit_and_its_companions_and_no_re_sent_finding(self) -> None:
+        self.assertEqual(self._stems("first"), {name for name in self.found if name not in self.carrying} | {"01-status"})
+
+    def test_a_re_send_holds_only_findings_carrying_trees_with_the_unit_or_without_it(self) -> None:
+        self.assertEqual(self._stems("resend"), self.carrying - {"01-status"})
+        self.assertEqual(self._stems("resend-large"), self.carrying)
+        self.assertEqual(len(self.carrying), 4)
 
 
 class LargeRootTest(unittest.TestCase):
@@ -1245,6 +1275,9 @@ class BarTest(unittest.TestCase):
             self.alone = [_record([f]) for f in batch for _ in range(ALONE_COUNT)]
             self.assertIn("the large root", self._short())
 
+    def test_an_arm_of_the_trees_root_is_not_a_size_of_the_large_one(self) -> None:
+        self.assertNotIn("the large root", "; ".join(_short_of_the_bar([_record(_findings(UNIT)[:5])] * 300, self.alone)))
+
     def test_runs_of_any_findings_but_a_sizes_batches_do_not_pass(self) -> None:
         first_five = _findings(LARGE)[:5]
         for batched in (
@@ -1390,6 +1423,43 @@ def _passing_report(finding: Finding) -> dict[str, Any]:
         for f in dict.fromkeys([*verdicts, *expected.get("kinds", {})])
     ]
     return {"finding": f"{finding.path}:{finding.line} ({finding.mode})", "claims": claims, "read": finding.must_read}
+
+
+class ArmBarTest(unittest.TestCase):
+    """Whether saved runs of one of #298's arms pass ADR 0022's bar: at the
+    arm's own count of calls, against every finding of its root read alone,
+    and with the readings of the findings carrying trees bounded on their own."""
+
+    def setUp(self) -> None:
+        self.found = {f.name: f for f in _findings(UNIT)}
+        self.alone = [_record([f]) for f in self.found.values() for _ in range(ALONE_COUNT)]
+
+    def _runs(self, arm: str, *problems: tuple[int, str, str]) -> list[dict[str, Any]]:
+        return [_record([self.found[name] for name in BATCHES[arm]], *problems) for _ in range(ARMS[arm])]
+
+    def test_clean_runs_of_each_arm_at_its_count_pass_against_the_roots_readings_alone(self) -> None:
+        for arm in ARMS:
+            self.assertEqual(_short_of_the_bar(self._runs(arm), self.alone), [], arm)
+            self.assertIn("passes the bar", _summary(self._runs(arm), self.alone), arm)
+
+    def test_an_arms_count_is_fixed(self) -> None:
+        runs = self._runs("first")
+        for wrong in (runs[1:], [*runs, runs[0]]):
+            self.assertEqual(
+                _short_of_the_bar(wrong, self.alone), [f"{len(wrong)} calls of batch first, where the count is fixed at 300"]
+            )
+
+    def test_every_finding_of_the_root_is_read_alone_as_often(self) -> None:
+        missing = BATCHES["first"][1]
+        self.alone = [r for r in self.alone if r["findings"] != [missing]]
+        self.assertIn(f"{missing} has 0 readings alone, short of the count of 60", "; ".join(_short_of_the_bar(self._runs("resend"), self.alone)))
+
+    def test_problems_in_the_findings_carrying_trees_are_bounded_on_their_own(self) -> None:
+        runs = self._runs("first")
+        runs[:3] = [_record([self.found[name] for name in BATCHES["first"]], (0, *NOT_CAUGHT)) for _ in range(3)]
+        short = _short_of_the_bar(runs, self.alone)
+        self.assertEqual([s.split(" on ")[1] for s in short], ["problems not caught in findings carrying trees, batched, is over 0.01"])
+        self.assertIn("findings carrying trees: batched 0.0100", "\n".join(_summary(runs, self.alone)))
 
 
 class MainTest(unittest.TestCase):
@@ -1608,6 +1678,18 @@ class MainTest(unittest.TestCase):
         (saved,) = self.out.iterdir()
         self.assertEqual(saved.name, "large-batch-5b-01.json")
         self.assertEqual(json.loads(saved.read_text(encoding="utf-8"))["findings"], list(BATCHES["5b"]))
+        code, out = self._main("--saved", str(self.out))
+        self.assertEqual(code, 0, out)
+        self.assertIn("failed runs of 1: 0 rejecting, 0 caught, 0 counted", out)
+
+    def test_an_arm_of_the_trees_root_is_one_call_in_that_root_and_its_saved_run_is_graded_again(self) -> None:
+        batch = [f for f in _findings(UNIT) if f.name in BATCHES["resend"]]
+        self._reply([_passing_report(f) for f in batch], [p for f in batch for p in dict.fromkeys(f.must_read)])
+        code, out = self._main("--batch", "resend", "--output-dir", str(self.out))
+        self.assertEqual(code, 0, out)
+        (saved,) = self.out.iterdir()
+        self.assertEqual(saved.name, "trees-batch-resend-01.json")
+        self.assertEqual(json.loads(saved.read_text(encoding="utf-8"))["findings"], list(BATCHES["resend"]))
         code, out = self._main("--saved", str(self.out))
         self.assertEqual(code, 0, out)
         self.assertIn("failed runs of 1: 0 rejecting, 0 caught, 0 counted", out)

@@ -125,10 +125,36 @@ claims sent with their trees, as the skill re-sends a finding for them:
 two need the same file at the same tree as one of the unit's claims, and
 one a tree no other finding names. So one set of runs can measure both
 the unit batched on a first pass and re-sends batched, sharing a tree or
-not, which #315's amendment waits for. No run has been made on it. The
-counts, pins and named batches its runs need are fixed in an amendment
-here before the first of them, and until a run passes this bar a finding
-re-sent with its trees still goes to the agent alone.
+not, which #315's amendment waits for. Its runs are fixed now, before
+any of them:
+
+- **Three arms, each judged on its own**, each a named batch the harness
+  runs with `--batch <name>`: `first`, the unit with its four
+  companions, as a first pass sends them, 300 calls; `resend`, the three
+  single claims with their trees, as a re-send would batch them, 200
+  calls; and `resend-large`, those three with the unit, 300 calls.
+- **Each of the root's eight findings is read alone 60 times**, re-runs
+  as the Decision sets them, and that one set is every arm's control:
+  480 readings, whose bound with none observed is about 0.0062. An arm's
+  own findings alone would be too few: `resend`'s three give 180, whose
+  bound with none observed is over 1%.
+- **The bar is this record's, with one part added:** in each arm, the
+  readings of the findings carrying trees, pooled, have a bound of at
+  most 1% on problems not caught, so `first`'s companions can't hide what
+  the unit does. 300 calls of `first` give the unit 300 readings, the
+  fewest whose bound with none observed is within 1%.
+- **Pins and failed calls as the Decision sets them**, and the arms in
+  any order.
+- **What each result decides.** If `first` passes, a unit carrying trees
+  stays in a first-pass batch under the cap; if it fails, such a unit goes
+  to the agent alone. One unit can't place a size, so that rule is about
+  carrying trees, not length. If `resend` passes, findings re-sent with
+  trees are batched, up to three and none a large unit, and if
+  `resend-large` passes too, up to four, a large unit among them.
+  Otherwise each is still re-sent alone.
+
+No run has been made on it, and until one is, the cap and the rule on
+re-sends stand.
 
 ## Context
 

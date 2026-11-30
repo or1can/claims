@@ -20,7 +20,7 @@ deterministic across model versions, so this is not collected by
 `unittest discover`.
 
     python3 scripts/run_reading_agent_golden.py [--model sonnet|haiku|...]
-        [--batch 5a|5b|10 | --batch-size 2|3|5|10 [--root large|small|trees] | --stress |
+        [--batch 5a|5b|10|first|resend|resend-large | --batch-size 2|3|5|10 [--root large|small|trees] | --stress |
         --only NAME ... | --saved DIR ...] [--repeat N] [--output-dir DIR]
         [--alone DIR ...]
 
@@ -88,12 +88,15 @@ With no mode, each finding of every fixture is run alone. `--only`, which
 may be repeated, runs alone only the findings of the fixture it names, or
 the one finding, named as a run prints it, such as
 `shared_subject_batch/02-faq.finding.txt`. `--batch` runs one of
-`BATCHES` in one call, the named reading batches of `shared_subject_large`,
-whose subjects are hundreds of lines, which a cap rests on: `5a` and `5b`,
-which together hold all ten of its findings, and `10`, which is all ten.
-Each is a reading batch as the check-claims skill forms one: findings from
-one root joined by shared subjects. `--batch-size` runs the first that
-many findings of one root in one call, the large root, or with `--root
+`BATCHES` in one call, each a reading batch as the check-claims skill
+forms one: findings from one root joined by shared subjects. Three are
+the named reading batches of `shared_subject_large`, whose subjects are
+hundreds of lines, which a cap rests on: `5a` and `5b`, which together
+hold all ten of its findings, and `10`, which is all ten. The rest are
+#298's arms, `ARMS`, in `large_unit_with_trees`: `first`, its large unit
+with the four companions on a first pass; `resend`, the three single
+claims re-sent with their trees; and `resend-large`, those three with
+the unit. `--batch-size` runs the first that many findings of one root in one call, the large root, or with `--root
 small` `shared_subject_batch`, and no cap rests on either. One thing
 differs in the small root: its third finding carries trees, where the
 skill re-sends a finding with trees apart from the rest, so that the same
@@ -123,7 +126,11 @@ the rate of problems not caught and its bound (`_bound`). With
 and bound alone too, and the tokens per finding a batch spends, its
 re-sends priced at each finding's tokens alone, beside the tokens per
 finding alone (`_cost`), and says whether the runs pass ADR 0022's bar, or each way they fall
-short of it (`_short_of_the_bar`). A run alone
+short of it (`_short_of_the_bar`). An arm's runs are judged against
+every finding of its root alone, not only its own (`_control`), and at
+its own count of calls. Whatever the runs, it gives the rate and bound of
+the findings carrying trees alone, batched, which the bar holds to the
+same limit (`_carrying_trees`). A run alone
 that returned no report is no reading, and each finding has to be read
 alone as often as the one read most, the count: one short of it is to be
 run alone again, and one run alone more than twice the count leaves the
@@ -210,6 +217,10 @@ def _large(*stems: str) -> tuple[str, ...]:
     return tuple(f"{ROOTS['large'].name}/{stem}.finding.txt" for stem in stems)
 
 
+def _of_trees(*stems: str) -> tuple[str, ...]:
+    return tuple(f"{ROOTS['trees'].name}/{stem}.finding.txt" for stem in stems)
+
+
 # The reading batches of the large root a size's cap rests on, by name
 # (ADR 0022's amendment): each joined by shared subjects, as the
 # check-claims skill's step 2 joins one, and a size's batches together
@@ -230,7 +241,16 @@ BATCHES = {
         "09-cases",
         "10-planner-totalising",
     ),
+    # #298's arms, in the trees root (ADR 0022's #298 amendment): its large
+    # unit on a first pass with its companions, and re-sends with trees
+    # batched, without the unit and with it.
+    "first": _of_trees("01-status", "02-backoff", "03-capacity", "04-requeue", "05-faq-totalising"),
+    "resend": _of_trees("06-backoff-history", "07-operations-history", "08-faq-history"),
+    "resend-large": _of_trees("01-status", "06-backoff-history", "07-operations-history", "08-faq-history"),
 }
+# The batched calls of each of #298's arms, each judged on its own against
+# every finding of its root read alone, fixed before any run.
+ARMS = {"first": 300, "resend": 200, "resend-large": 300}
 # What a problem weighs: whether the session's own check would not catch
 # it, and it rejects a batch size; would catch it, and it costs a re-send;
 # or it is only recorded.
@@ -314,6 +334,12 @@ def _prefixed(finding: Finding, prefix: str) -> Finding:
 
 def _fixture_dirs() -> list[Path]:
     return sorted(p for p in FIXTURES_DIR.iterdir() if p.is_dir())
+
+
+def _fixture_of(names: Sequence[str]) -> Path:
+    """The fixture the findings `names` are of, as their names give it."""
+
+    return FIXTURES_DIR / names[0].partition("/")[0]
 
 
 def _one_line(text: str) -> str:
@@ -740,7 +766,7 @@ def _rebuilt(names: list[str], root: Path) -> list[Finding]:
     if len(names) == 1:
         return [f for f in _copied(dirs[names[0].partition("/")[0]], root) if f.name == names[0]]
     if tuple(names) in BATCHES.values():
-        return _named_batch(root, names, ROOTS["large"])
+        return _named_batch(root, names, _fixture_of(names))
     if len(fixtures) == 1 and dirs[next(iter(fixtures))] in ROOTS.values():
         return _realistic_batch(root, len(names), dirs[next(iter(fixtures))])
     return _stress_batch(root)
@@ -808,18 +834,21 @@ def _bound(calls: list[tuple[int, int]]) -> float:
     return max(rates[math.ceil(0.95 * RESAMPLES) - 1], none)
 
 
-def _calls(runs: list[dict[str, Any]]) -> list[tuple[int, int]]:
+def _calls(runs: list[dict[str, Any]], only: set[str] | None = None) -> list[tuple[int, int]]:
     """For each of `runs` with a reading, its readings with a problem not
-    caught, and its readings. A failed call is each of its findings read
-    with one."""
+    caught, and its readings, of the findings `only` names, or of every
+    one. A failed call is each of its findings read with one."""
 
     calls: list[tuple[int, int]] = []
     for run in runs:
+        findings = [name for name in run["findings"] if only is None or name in only]
+        if not findings:
+            continue
         if any(p["type"] == "call" for p in run["problems"]):
-            calls.append((len(run["findings"]), len(run["findings"])))
-        elif run["claims"]:
+            calls.append((len(findings), len(findings)))
+        elif read := run["claims"].keys() & set(findings):
             flagged = {p["finding"] for p in run["problems"] if p["problem_class"] == REJECTING}
-            calls.append((len(flagged & run["claims"].keys()), len(run["claims"])))
+            calls.append((len(flagged & read), len(read)))
     return calls
 
 
@@ -864,6 +893,30 @@ def _same_findings(runs: list[dict[str, Any]], alone: list[dict[str, Any]]) -> l
     return [run for run in alone if len(run["findings"]) == 1 and run["findings"][0] in names]
 
 
+def _arm(runs: list[dict[str, Any]]) -> str | None:
+    """The one of #298's arms every one of `runs` is a call of, if any."""
+
+    return next((arm for arm in ARMS if {tuple(r["findings"]) for r in runs} == {BATCHES[arm]}), None)
+
+
+def _control(runs: list[dict[str, Any]], alone: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The runs in `alone` that `runs` are judged against: for one of
+    #298's arms, every finding of its root, and otherwise the same findings."""
+
+    if arm := _arm(runs):
+        root = BATCHES[arm][0].partition("/")[0]
+        return [run for run in alone if len(run["findings"]) == 1 and run["findings"][0].partition("/")[0] == root]
+    return _same_findings(runs, alone)
+
+
+def _carrying_trees(runs: list[dict[str, Any]]) -> set[str]:
+    """The findings in `runs` that carry trees, as their fixtures hold them."""
+
+    names = {name for run in runs for name in run["findings"]}
+    fixtures = {FIXTURES_DIR / name.partition("/")[0] for name in names}
+    return {f.name for d in fixtures if d.is_dir() for f in _findings(d) if f.name in names and _trees(f)}
+
+
 def _failed(runs: list[dict[str, Any]], problem_class: str) -> int:
     """How many of `runs` have a problem of `problem_class`."""
 
@@ -890,9 +943,11 @@ def _short_of_the_count(findings: list[str], alone: list[dict[str, Any]]) -> lis
 
 
 def _short_of_the_bar(runs: list[dict[str, Any]], alone: list[dict[str, Any]]) -> list[str]:
-    """Each way `runs`, of one size, fall short of ADR 0022's bar against `alone`."""
+    """Each way `runs`, of one size or one of #298's arms, fall short of
+    ADR 0022's bar against `alone`."""
 
-    alone = _same_findings(runs, alone)
+    arm = _arm(runs)
+    alone = _control(runs, alone)
     values: dict[str, set[Any]] = {}
     for name, field in (("model alias", "model"), ("effort", "effort"), ("contract digest", CONTRACT), *IDENTITY.items()):
         # A call that failed may name neither its model ID nor its version.
@@ -902,17 +957,25 @@ def _short_of_the_bar(runs: list[dict[str, Any]], alone: list[dict[str, Any]]) -
     short = [f"the runs don't say their {name}" for name, found in values.items() if found == {""}]
     findings = list(dict.fromkeys(name for run in runs for name in run["findings"]))
     calls = Counter(tuple(r["findings"]) for r in runs)
-    of_size = {name: b for name, b in BATCHES.items() if len(b) == len(runs[0]["findings"])}
+    of_size = {name: b for name, b in BATCHES.items() if name not in ARMS and len(b) == len(runs[0]["findings"])}
     batches = set(calls) == set(of_size.values())
-    if not batches:
-        short.append("they aren't a size's reading batches of the large root, which a cap has to rest on")
-    if len(runs) != BATCHED_RUNS:
-        short.append(f"{len(runs)} batched calls, where the count is fixed at {BATCHED_RUNS}")
-    elif batches and len(of_size) > 1:
-        per = BATCHED_RUNS // len(of_size)
-        short += [
-            f"{calls[b]} calls of batch {name}, where the count is fixed at {per}" for name, b in of_size.items() if calls[b] != per
-        ]
+    if arm:
+        # An arm is judged against every finding of its root read alone.
+        findings = [f.name for f in _findings(_fixture_of(BATCHES[arm]))]
+        if len(runs) != ARMS[arm]:
+            short.append(f"{len(runs)} calls of batch {arm}, where the count is fixed at {ARMS[arm]}")
+    else:
+        if not batches:
+            short.append("they aren't a size's reading batches of the large root, which a cap has to rest on")
+        if len(runs) != BATCHED_RUNS:
+            short.append(f"{len(runs)} batched calls, where the count is fixed at {BATCHED_RUNS}")
+        elif batches and len(of_size) > 1:
+            per = BATCHED_RUNS // len(of_size)
+            short += [
+                f"{calls[b]} calls of batch {name}, where the count is fixed at {per}"
+                for name, b in of_size.items()
+                if calls[b] != per
+            ]
     short += _short_of_the_count(findings, alone)
     readings = Counter(name for run in alone for name in run["claims"])
     count = max(readings[name] for name in findings)
@@ -921,6 +984,8 @@ def _short_of_the_bar(runs: list[dict[str, Any]], alone: list[dict[str, Any]]) -
     for which, calls in (("batched", _calls(runs)), ("alone", _calls(alone))):
         if calls and (bound := _bound(calls)) > LIMIT:
             short.append(f"the bound {bound:.4f} on problems not caught {which} is over {LIMIT}")
+    if (carrying := _calls(runs, _carrying_trees(runs))) and (bound := _bound(carrying)) > LIMIT:
+        short.append(f"the bound {bound:.4f} on problems not caught in findings carrying trees, batched, is over {LIMIT}")
     cost = _cost(runs, alone)
     if cost and cost[0] >= cost[1]:
         short.append(f"a batch spends {cost[0]:.0f} tokens per finding with its re-sends, not below {cost[1]:.0f} alone")
@@ -936,7 +1001,7 @@ def _summary(runs: list[dict[str, Any]], alone: list[dict[str, Any]]) -> list[st
         failure for run in runs for failure in {(p["finding"], p["type"], p["problem_class"]) for p in run["problems"]}
     )
     lines += [f"    {n} x {finding}: {type_} ({class_})" for (finding, type_, class_), n in sorted(failures.items())]
-    alone = _same_findings(runs, alone)
+    alone = _control(runs, alone)
     lines.append(f"claims listed per finding: {_claims_listed(runs)}" + (f", alone {_claims_listed(alone)}" if alone else ""))
     bounds = [
         f"{which} {_rate(calls):.4f}, bound {_bound(calls):.4f}"
@@ -945,6 +1010,8 @@ def _summary(runs: list[dict[str, Any]], alone: list[dict[str, Any]]) -> list[st
     ]
     if bounds:
         lines.append(f"not caught per finding read: {'; '.join(bounds)}; limit {LIMIT}")
+    if carrying := _calls(runs, _carrying_trees(runs)):
+        lines.append(f"findings carrying trees: batched {_rate(carrying):.4f}, bound {_bound(carrying):.4f}; limit {LIMIT}")
     if cost := _cost(runs, alone):
         batched, by_itself, resends = cost
         lines.append(f"tokens per finding: batched {batched:.0f}, with {resends} re-sends; alone {by_itself:.0f}")
@@ -984,7 +1051,9 @@ def _modes(args: argparse.Namespace) -> list[tuple[str, Callable[[Path], list[Fi
     if args.stress:
         return [("stress", _stress_batch)]
     if args.batch:
-        return [(f"large-batch-{args.batch}", lambda root: _named_batch(root, BATCHES[args.batch], ROOTS["large"]))]
+        names = BATCHES[args.batch]
+        key = next(k for k, d in ROOTS.items() if d == _fixture_of(names))
+        return [(f"{key}-batch-{args.batch}", lambda root: _named_batch(root, names, _fixture_of(names)))]
     if args.batch_size:
         return [
             (
@@ -1013,7 +1082,7 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument(
         "--batch",
         choices=BATCHES,
-        help="Hand one call this named reading batch of the large root's findings, which a cap rests on.",
+        help="Hand one call this named reading batch: a large-root batch a cap rests on, or one of #298's arms.",
     )
     mode.add_argument("--stress", action="store_true", help="Hand one call the unrelated fixtures' findings.")
     mode.add_argument(

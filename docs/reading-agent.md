@@ -355,11 +355,15 @@ root's findings to one call. These are the batches a cap rests on:
 `5b` holds `03`, `07`, `08`, `09` and `10`, joined through `03`, which
 names both files, and `10` holds all ten. Each is one the check-claims
 skill would send, and a size's batches together hold every finding
-once. `--batch-size`, with 2, 3, 5 or 10, hands that many of the large
+once. `--batch` also takes the three arms of the large unit's root:
+`first`, the unit with its four companions; `resend`, the three single
+claims sent with their trees; and `resend-large`, those three with the
+unit. `--batch-size`, with 2, 3, 5 or 10, hands that many of the large
 root's findings, the first in order, to one call, or of the small root's
 with `--root small`, or of the large unit's with `--root trees`; no
 cap rests on it. `--stress` hands the eleven findings of the other
-fixtures to one call, each fixture's files under a prefix of their own. Those are from nine unrelated roots, which no
+fixtures to one call, each fixture's files under a prefix of their own.
+Those are from nine unrelated roots, which no
 reading batch is, so a stress run is recorded and never sets the cap.
 
 Each finding is judged by whether it comes back as it has to alone: one
@@ -462,7 +466,25 @@ python3 scripts/run_reading_agent_golden.py --saved <5a> --saved <5b> --alone <a
 ```
 
 Size 10, if 5 passes, is `--batch 10 --repeat 200`, graded against the
-same `<alone>`. The runs recorded below were made under
+same `<alone>`.
+
+The large unit's root has three arms in place of sizes, each a question
+judged on its own: whether a unit carrying trees can go in a first-pass
+batch (`first`, 300 calls), and whether findings re-sent with their trees
+can be batched (`resend`, 200 calls) and with a large unit among them
+(`resend-large`, 300 calls). Each is judged against all eight of the
+root's findings read alone 60 times, not only its own, since three
+findings' 180 readings alone could never be bounded within 1%. Each also
+has to pass one more count: the readings of the findings carrying trees,
+pooled, bounded at most 1% on their own, so companions read at the root
+can't hide what a reading at the trees does. No run of them has been
+made yet.
+
+```sh
+python3 scripts/run_reading_agent_golden.py --only large_unit_with_trees --repeat 60 --output-dir <alone>
+python3 scripts/run_reading_agent_golden.py --batch first --repeat 300 --output-dir <first>
+python3 scripts/run_reading_agent_golden.py --saved <first> --alone <alone>
+``` The runs recorded below were made under
 [ADR 0021](../decisions/0021-a-reading-batch-is-only-as-large-as-a-golden-run-proves.md)'s
 earlier bar, and are evidence for nothing under this one, except the
 runs of sizes 5 and 10 that follow size 10's third measurement, and the
