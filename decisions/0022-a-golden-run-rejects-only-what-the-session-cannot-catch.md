@@ -157,6 +157,19 @@ any of them:
 No run has been made on it, and until one is, the cap and the rule on
 re-sends stand.
 
+Amended again by #298, after 13 readings alone of the unit and before any
+that count. The fifth split the unit across six objects: one keyed by its
+heading's line, holding 4 of its 22 claims, and one by each line its
+trees are named from, or the line of its last paragraph. `check-reading`
+set the five aside as naming no finding sent and flagged nothing in the
+first, so a session would have marked the whole unit from 4 claims and
+none of its trees. Since 0.38.4, an object naming a line inside a sent
+finding's unit is one of that finding's, and the finding is flagged
+`matching`, a caught problem, and re-sent. That changes what this bar
+counts as caught after a result, so the 13 are evidence for nothing, and
+every run above is made afresh under it. The agent's contract is
+unchanged: these runs measure how often a unit is split.
+
 ## Context
 
 0021's bar rejected a size on any one rejecting problem. The agent

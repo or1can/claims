@@ -98,6 +98,21 @@ class CheckReadingTests(unittest.TestCase):
         self.assertEqual(len(flagged), 1)
         self.assertTrue(flagged[0].startswith("(not sent) matching: "), flagged)
 
+    def test_an_object_for_a_line_inside_a_sent_unit_splits_it_and_flags_it_for_matching(self) -> None:
+        # #298's run 5: one stale-claims unit returned as several objects,
+        # one keyed by a line inside the section, each holding part of its
+        # claims. Set aside, it would leave the first object, clean but
+        # short of claims, to be marked as the whole unit.
+        code, flagged = self._check([_report(), _report(finding="docs/guide.md:3 (stale-claims)")])
+        self.assertEqual(code, 1)
+        self.assertEqual(flagged, [f"{NAME} matching: 2 objects for it, 1 keyed by a line inside its unit: docs/guide.md:3 (stale-claims)"])
+
+    def test_an_object_for_a_line_past_a_sent_unit_is_still_one_for_no_finding_sent(self) -> None:
+        code, flagged = self._check([_report(), _report(finding="docs/guide.md:7 (stale-claims)")])
+        self.assertEqual(code, 1)
+        self.assertEqual(len(flagged), 1)
+        self.assertTrue(flagged[0].startswith("(not sent) matching: "), flagged)
+
     def test_output_holding_no_array_flags_every_finding_for_matching(self) -> None:
         self.assertEqual(self._types(json.dumps(_report())), ["matching"])
 

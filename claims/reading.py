@@ -221,10 +221,26 @@ def load_sent(data: Any) -> list[Sent]:
     return sent
 
 
+def _inside(named: str, sent: Sent) -> bool:
+    """Whether `named`, an object's `finding` field naming no finding sent,
+    names a line inside `sent`'s unit other than its first: the unit split
+    across objects (#298)."""
+
+    lines = _text(sent.root, sent.path)
+    if lines is None:
+        return False
+    unit = _unit_lines(sent, lines)
+    return any(
+        int(m.group(1)) in unit - {sent.line}
+        for m in re.finditer(rf"(?<![\w./-]){re.escape(sent.path)}:(\d+)(?!\d)", named)
+    )
+
+
 def matched(reports: Any, sent: Sequence[Sent]) -> tuple[dict[Sent, list[dict[str, Any]]], list[Flag]]:
     """The objects in `reports` naming each finding in `sent`, none for
     any when `reports` is no array, and a flag for each object naming no
-    finding sent."""
+    finding sent. An object naming a line inside a sent finding's unit is
+    one of that finding's, the unit split across objects."""
 
     if not isinstance(reports, list):
         return {s: [] for s in sent}, []
@@ -233,6 +249,7 @@ def matched(reports: Any, sent: Sequence[Sent]) -> tuple[dict[Sent, list[dict[st
     for report in reports:
         named = str(report.get("finding", "")) if isinstance(report, dict) else ""
         finding = next((s for s in sent if names_finding(named, s.path, s.line, s.mode)), None)
+        finding = finding or next((s for s in sent if _inside(named, s)), None)
         if finding is None:
             flags.append(Flag(NOT_SENT, "matching", f"an object for no finding sent: {named or report!r}"))
         else:
@@ -378,6 +395,13 @@ def check_reading(reports: Any, sent: Sequence[Sent]) -> list[Flag]:
                 detail = "the output holds no JSON array"
             else:
                 detail = f"{len(objects)} objects for it" if objects else "no object for it"
+                inside = [
+                    str(o.get("finding", ""))
+                    for o in objects
+                    if not names_finding(str(o.get("finding", "")), finding.path, finding.line, finding.mode)
+                ]
+                if inside:
+                    detail += f", {len(inside)} keyed by a line inside its unit: {', '.join(inside)}"
             flags.append(Flag(finding.name, "matching", detail))
             continue
         flags += _unread(objects[0], finding) + _claim_flags(objects[0], finding)
