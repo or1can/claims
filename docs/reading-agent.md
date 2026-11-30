@@ -423,6 +423,10 @@ batch's, plus any claim `not checked`.
   around it or prose before or after it, recorded as `format`; the
   reports are still read from the array.
 
+A finding is weighed by its problems together. The session re-sends any
+finding its check flags, so nothing in that reading reaches a mark: a
+rejecting problem in a finding with a caught one is caught with it.
+
 A size passes on two counts. First, the one-sided 95% upper bound on the
 rate of problems not caught, per finding read, is at most 1%, batched and
 for the same findings read alone. The bound resamples whole calls, since

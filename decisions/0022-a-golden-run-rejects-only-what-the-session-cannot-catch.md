@@ -170,6 +170,20 @@ counts as caught after a result, so the 13 are evidence for nothing, and
 every run above is made afresh under it. The agent's contract is
 unchanged: these runs measure how often a unit is split.
 
+Amended a third time by #298, after 484 runs alone and 25 of `first`,
+before any arm's result. Four findings had a rejecting problem, each a
+tree file the fixture needs read missing from `read`, and in each the
+agent had also cited that tree file without opening it, which
+`check-reading` flags as `cited`. The session re-sends a finding its
+check flags, so none of the four readings could have reached a mark, yet
+the harness counted each finding as not caught. A finding is now weighed
+by its problems together: a rejecting problem in a finding with a caught
+one is caught with it, and the finding is priced as a re-send. A finding
+is not caught only when it has a rejecting problem and nothing caught.
+Regraded this way, the 509 runs have no finding not caught. That changes
+what this bar counts as caught after a result, so they too are evidence
+for nothing, and every run above is made afresh under it.
+
 ## Context
 
 0021's bar rejected a size on any one rejecting problem. The agent

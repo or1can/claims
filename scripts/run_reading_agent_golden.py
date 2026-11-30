@@ -78,6 +78,11 @@ finding, and weighs on the bar's cost; a counted one is only recorded:
   `claims.reading.check_reading`, the session's own check, flags. Each is
   caught. So are a claim with no evidence, as `no-file`, and a claim
   `not checked` that the fixture doesn't expect so, as `not-checked`.
+
+A finding is weighed by its problems together: the session re-sends a
+finding its check flags, so a rejecting problem in a finding with a
+caught one is caught with it, and only a finding with a rejecting
+problem and no caught one is not caught.
 - `format`: a final message holding the array, and more: a Markdown
   fence around it, or prose before or after it. The array is still read
   from it. Counted.
@@ -847,8 +852,7 @@ def _calls(runs: list[dict[str, Any]], only: set[str] | None = None) -> list[tup
         if any(p["type"] == "call" for p in run["problems"]):
             calls.append((len(findings), len(findings)))
         elif read := run["claims"].keys() & set(findings):
-            flagged = {p["finding"] for p in run["problems"] if p["problem_class"] == REJECTING}
-            calls.append((len(flagged & read), len(read)))
+            calls.append((len(_not_caught(run) & read), len(read)))
     return calls
 
 
@@ -917,10 +921,26 @@ def _carrying_trees(runs: list[dict[str, Any]]) -> set[str]:
     return {f.name for d in fixtures if d.is_dir() for f in _findings(d) if f.name in names and _trees(f)}
 
 
+def _not_caught(run: dict[str, Any]) -> set[str]:
+    """The findings of `run` with a rejecting problem and no caught one. The
+    session re-sends a finding its check flags, so no problem in that
+    reading reaches a mark, whatever its class."""
+
+    caught = {p["finding"] for p in run["problems"] if p["problem_class"] == CAUGHT}
+    return {p["finding"] for p in run["problems"] if p["problem_class"] == REJECTING} - caught
+
+
+def _classes(run: dict[str, Any]) -> set[str]:
+    """The classes of `run`'s problems, rejecting only for a finding not caught."""
+
+    classes = {p["problem_class"] for p in run["problems"]} - {REJECTING}
+    return classes | {REJECTING} if _not_caught(run) else classes
+
+
 def _failed(runs: list[dict[str, Any]], problem_class: str) -> int:
     """How many of `runs` have a problem of `problem_class`."""
 
-    return sum(any(p["problem_class"] == problem_class for p in run["problems"]) for run in runs)
+    return sum(problem_class in _classes(run) for run in runs)
 
 
 def _short_of_the_count(findings: list[str], alone: list[dict[str, Any]]) -> list[str]:
@@ -1134,7 +1154,7 @@ def main(argv: list[str] | None = None) -> int:
             with tempfile.TemporaryDirectory() as tmp:
                 run = _run(build(Path(tmp).resolve()), system_prompt, args.model)
             runs.append(run)
-            classes = {p["problem_class"] for p in run["problems"]}
+            classes = _classes(run)
             worst = next((c for c in (REJECTING, CAUGHT, COUNTED) if c in classes), "pass")
             print(f"[{worst.upper()}] {args.model} {label} {repeat}/{args.repeat}", flush=True)
             for p in run["problems"]:
