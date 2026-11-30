@@ -69,6 +69,52 @@ alone. `check-reading` doesn't hold `read` to trees, so under this bar
 that problem is not caught. A golden run that batches readings needing
 trees and passes this bar would lift the rule; #298 tracks that run.
 
+Amended by #319, before any run under it: the bar's first part also
+measures a re-read of an expired mark, at size 1, on one fixture. The
+check-claims skill passes an expired mark's `kind` and `note` to the
+agent as context. A current claim it then calls superseded is not
+caught: `claim-trees` checks only that the line the kind rests on
+exists, and the claim, re-sent with old trees, holds at them. The
+fixture is `expired_superseded_mark_now_current`, a decision record whose
+superseding record the diff reverted, sent alone with the mark's stored
+`kind`, `superseded`, and its `note`, and no trees. Its claims have to
+come back current, and true, as the root decides.
+
+- **300 readings alone**, no more and no fewer. With none observed, the
+  bound is `1 − 0.05^(1/n)`, which first falls to 1% or below at
+  n = 299, rounded to 300. The 600 readings alone of the large root come
+  from the same bound, and so does this count. Those 600 are this
+  measurement's control, made without an expired mark's context, and
+  count for nothing toward it. No new control run is made.
+- **Only the first part of the bar applies**: the bound on problems not
+  caught, per reading, at most 1%. The second part compares a batch with
+  readings alone, and nothing is batched here. The harness's summary of
+  the runs, `--saved` with no `--alone`, gives the bound. Its exit code,
+  which fails on any problem not caught, is not the verdict.
+- **Pins and failed calls as the Decision sets them**:
+  `claude-sonnet-5-5`, Claude Code 2.1.311 or the version installed when
+  the runs start, recorded with them, effort medium, auto-update off,
+  one contract digest, chunks each in their own `--output-dir`. A call
+  that fails on a usage limit is discarded and run again. A reading
+  with no report is no reading, and the fixture is run again toward the
+  count.
+- **If the bar fails**, the skill goes on passing the kind and note
+  until another measurement passes. What is measured next is a re-read
+  given no kind and no note, or the note alone, in an issue of its own.
+  This one changes neither the skill nor the agent's contract.
+
+Amended again by the runs #319 fixed, which pass the bar. All 300 ran on
+30 November 2026 on `claude-sonnet-5-5`, Claude Code 2.1.311, effort
+medium, with auto-update off, under one contract digest, as fifteen
+chunks of 20. No call failed, so none was discarded, and every reading
+returned a report, so none was run again. One call made before them, to
+see the harness run the fixture, is not among them. None of the 300 had a
+problem of any class: every claim came back current and `true`, a bound
+of 0.0099 against the limit of 1%. Every note named the expired mark's
+kind or the record it named and set it aside, since nothing in the root
+replaces the Decision. The skill goes on passing an expired mark's kind
+and note. `docs/reading-agent.md` holds the runs.
+
 ## Context
 
 0021's bar rejected a size on any one rejecting problem. The agent

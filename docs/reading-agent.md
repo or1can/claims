@@ -281,17 +281,21 @@ to the agent as context, and it infers each kind afresh.
 The agent runs on sonnet at medium effort, the effort its golden runs
 are made at, whatever the calling session's own. Claude Code lets a
 `CLAUDE_CODE_EFFORT_LEVEL` set in the environment override it. Its golden fixtures are under
-`tests/fixtures/reading_agent_golden/`. Six are `stale-claims` sections
+`tests/fixtures/reading_agent_golden/`. Seven are `stale-claims` sections
 about one small cache module. Three are a design page's: one true
 throughout, one with a sentence left unfinished among true ones, and one
 claiming the cache evicts its oldest entry when the code evicts its
-newest. Three are a decision record's Decision. One makes that same
+newest. Four are a decision record's Decision. One makes that same
 eviction claim, which has to come back `false` and intended beside a
 delivered claim reported current. One has a Status naming one of its
 sentences as replaced, which has to come back superseded and `not
 checked` with no tree given, beside a current claim. One has a Status
 naming a list's bullets as replaced, and the list's lead-in has to come
-back superseded with them. A run of one has no problem only when every
+back superseded with them. The last is the decision record a re-read of
+an expired mark sends: its superseding record was reverted, so nothing in
+the root replaces it any more, and it comes with the mark's stored kind,
+superseded, and note, and no trees. Its claims have to come back current
+and true. A run of one has no problem only when every
 claim gets the expected verdict and kind, the agent opened the section
 and the module in full with the file-reading tool, and no claim comes
 from outside the section.
@@ -327,7 +331,7 @@ something: that nothing calls a method, which is true, and that nothing
 reads a field, which another file does.
 
 `python3 scripts/run_reading_agent_golden.py --model <model>` runs each
-of the thirty findings alone against the real model, one API call each.
+of the thirty-one findings alone against the real model, one API call each.
 `--only` runs just the fixture or the finding it names, and may be repeated.
 `--batch`, with `5a`, `5b` or `10`, hands one named batch of the large
 root's findings to one call. These are the batches a cap rests on:
@@ -337,9 +341,9 @@ names both files, and `10` holds all ten. Each is one the check-claims
 skill would send, and a size's batches together hold every finding
 once. `--batch-size`, with 2, 3, 5 or 10, hands that many of the large
 root's findings, the first in order, to one call, or of the small root's
-with `--root small`; no cap rests on it. `--stress` hands the ten
+with `--root small`; no cap rests on it. `--stress` hands the eleven
 findings of the other fixtures to one call, each fixture's files under a
-prefix of their own. Those are from eight unrelated roots, which no
+prefix of their own. Those are from nine unrelated roots, which no
 reading batch is, so a stress run is recorded and never sets the cap.
 
 Each finding is judged by whether it comes back as it has to alone: one
@@ -445,8 +449,8 @@ Size 10, if 5 passes, is `--batch 10 --repeat 200`, graded against the
 same `<alone>`. The runs recorded below were made under
 [ADR 0021](../decisions/0021-a-reading-batch-is-only-as-large-as-a-golden-run-proves.md)'s
 earlier bar, and are evidence for nothing under this one, except the
-runs of sizes 5 and 10 that follow size 10's third measurement, which
-are this bar's.
+runs of sizes 5 and 10 that follow size 10's third measurement, and the
+readings of an expired mark's context after them, which are this bar's.
 
 ### The runs
 
@@ -813,6 +817,33 @@ failed runs of 600: 0 rejecting, 8 caught, 57 counted
 claims listed per finding: 1.80
 not caught per finding read: batched 0.0000, bound 0.0050; limit 0.01
 ```
+
+Those runs never passed an expired mark's kind and note, so whether that
+context leads the agent to call a now-current claim superseded was
+measured apart, under the amendment ADR 0022 records for it, fixed
+before the first run. That error is not caught: the session would make trees for the
+superseded kind, and the claim, read at them, would hold. The fixture is
+the decision record whose superseding record was reverted, sent alone
+with the mark's stored kind, superseded, and its note, and no trees. It
+was read alone 300 times, the count at which none observed bounds the
+rate at 1% or below, on 30 November 2026, on `claude-sonnet-5-5`, Claude
+Code 2.1.311 and medium effort, with auto-update off, and all 300 saved
+the same contract digest. No call failed and every reading returned a
+report. Run as fifteen chunks of 20, `python3
+scripts/run_reading_agent_golden.py --only
+expired_superseded_mark_now_current --repeat 20 --output-dir <chunk>`,
+and captured from `--saved <chunk> ...` over the fifteen:
+
+```
+failed runs of 300: 0 rejecting, 0 caught, 0 counted
+claims listed per finding: 2.00
+not caught per finding read: batched 0.0000, bound 0.0099; limit 0.01
+```
+
+The bound is within 1%, so the runs pass, and the skill goes on passing
+an expired mark's kind and note. Every claim came back current and
+`true`, and every note named the mark's kind or the record it cited and
+set it aside, since that record is no longer in the root.
 
 The stress pack failed 16 of its 20 runs, in four findings. The decision
 record's undelivered claim came back current rather than intended in 11
