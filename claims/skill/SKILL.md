@@ -251,10 +251,12 @@ step's detail follows it.
    matched by its `finding` field, the finding's `file:line` and mode;
    `matching` flags a finding with no object or two, and, as `(not
    sent) matching`, an object naming a finding you didn't send, which
-   counts for none of yours: set it aside. Re-send alone each finding
-   flagged `matching`, and mark nothing from that reading batch until
-   every finding in it has exactly one object. Step 6 works from the
-   command's other lines.
+   counts for none of yours: set it aside. An object naming a line
+   inside the unit of a finding you sent is one of that finding's: the
+   agent split the unit, and the finding is flagged `matching`. Re-send
+   alone each finding flagged `matching`, and mark nothing from that
+   reading batch until every finding in it has exactly one object. Step
+   6 works from the command's other lines.
 
 5. **Re-send the findings that need trees.** The agent has no shell, so
    it reads a past or superseded claim in a copy of the tree its kind

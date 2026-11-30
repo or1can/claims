@@ -11,6 +11,14 @@ reached you, not just that one was pushed upstream.
 
 ## [Unreleased]
 
+## [0.38.4] - 2026-11-30
+
+- Fixed: `check-reading` flags a finding whose unit the reading agent
+  split across several objects, each keyed by a line inside it, as
+  `matching`, so the finding is re-sent. Before, the extra objects were
+  set aside as naming no finding sent, and the one left, holding only
+  part of the unit's claims, could be marked as the whole unit.
+
 ## [0.38.3] - 2026-11-29
 
 - Changed: the check-claims skill re-sends each finding that needs a past

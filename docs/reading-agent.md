@@ -192,7 +192,9 @@ sent)`. A path in the output is read from the root, or in a tree under
 such as `store.py` for `src/store.py` <!-- example -->, names no file. Its types are:
 
 - `matching`: a finding with no object or two, or an object naming a
-  finding not sent. The finding is re-sent alone.
+  finding not sent. The finding is re-sent alone. An object naming a line
+  inside a sent finding's unit is one of that finding's, so a unit the
+  agent split across objects is flagged against it, not set aside.
 - `read`: the unit, or a subject the root holds, missing from `read` or
   listed with only some of its lines or another section.
 - `cited`: a `true` claim citing a file not in `read` at the claim's own
