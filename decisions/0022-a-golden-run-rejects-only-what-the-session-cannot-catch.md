@@ -58,6 +58,17 @@ JSON array and each of its ten findings had a caught `matching` problem.
 Nothing was run again and no part of the bar was changed after the
 result. `docs/reading-agent.md` holds the runs.
 
+Amended by #315: the cap of 10 holds for the first pass only. A finding
+re-sent with its trees goes to the agent alone. The large root these
+runs read has no claim that needs a past or superseded tree, so none of
+them batched a reading that needs trees, and under 0021's principle that
+a reading batch is only as large as a golden run proves, the proven size
+for one is 1. In #298's case, a unit with six tree pairs sent in a batch
+of two came back with none of its trees opened, and opened them read
+alone. `check-reading` doesn't hold `read` to trees, so under this bar
+that problem is not caught. A golden run that batches readings needing
+trees and passes this bar would lift the rule; #298 tracks that run.
+
 ## Context
 
 0021's bar rejected a size on any one rejecting problem. The agent

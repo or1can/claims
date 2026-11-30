@@ -11,6 +11,15 @@ reached you, not just that one was pushed upstream.
 
 ## [Unreleased]
 
+## [0.38.3] - 2026-11-29
+
+- Changed: the check-claims skill re-sends each finding that needs a past
+  or superseded tree to the reading agent alone, rather than batched with
+  others that share its subjects. No golden run has yet batched a reading
+  that needs trees, so a commit raising several such findings now makes
+  one reading-agent call for each on the re-send. The first pass's cap of
+  10 is unchanged.
+
 ## [0.38.2] - 2026-11-28
 
 - Changed: the check-claims skill's reading batches are capped at 10

@@ -65,7 +65,9 @@ report per finding it sent, matched by the finding's `file:line` and
 mode. It ignores a report naming a finding it didn't send, re-sends
 alone each finding with no report or two, and marks nothing from that
 reading batch until each has one. A finding that needs a tree is
-re-sent with its trees, without the rest of its reading batch.
+re-sent alone, with its trees, even when other findings that need trees
+share its subjects: no golden run has batched a reading that needs
+trees, so the size it proves for one is one.
 
 ## What it reads
 

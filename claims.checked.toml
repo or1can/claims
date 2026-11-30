@@ -25,21 +25,21 @@ file = ".out-of-scope/version-only-churn.md"
 mode = "stale-claims"
 unit = "d892c3a16ef8ce1a"
 copies = 1
-note = "the agent read pyproject.toml and ADR 0009: a version-only change counts and ranks, and a mark expires, current; Claude Code git-grepped stale_claims.py for version, whose only hit is the licence line, so nothing tells a version line apart"
+note = "the agent read ADRs 0009 and 0013 and pyproject.toml: a version-only change counts and ranks and a mark expires; Claude Code opened stale_claims.py's history (git log over the path, no version rule) and CHANGELOG.md's 0.28.1 and 0.28.2; current and true"
 by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
 approved_by = "Kevin Rogers"
-subjects = { "pyproject.toml" = "94038d848f7c0b1e" }
+subjects = { "pyproject.toml" = "b44d5808453612d1" }
 
 [[mark]]
 file = ".out-of-scope/version-only-churn.md"
 mode = "stale-claims"
 unit = "dd656ffcd24a40a1"
 copies = 1
-note = "the agent read the other .out-of-scope pages, ADRs 0004, 0008 and 0009 and the version files: the four ranked sections, the cheap re-read, the pin and manifest points and ADR 0009's scoping hold, current; Claude Code read issue #228, which lists the three options. Not checked: or1can/ratect's release 6c645e5c and its 24 sections and 170 marks, another repository's, and the observation on past marks' notes, which history doesn't settle"
+note = "the agent read the other .out-of-scope pages, ADRs 0004, 0009 and 0013 and the version files: the cheap re-read, the pin and manifest points and ADR 0009's scoping hold, current; Claude Code read issue #228, which lists the three options and the four sections #226 ranked. Not checked: or1can/ratect's release 6c645e5c and its numbers, another repository's, and the observation on past marks' notes"
 by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
 approved_by = "Kevin Rogers"
 extent = "partial"
-subjects = { ".claude-plugin/plugin.json" = "14047e249efdc692", ".out-of-scope/adr-status-notes-as-churn.md" = "7bc84c78d3c4041e", ".out-of-scope/comment-only-churn.md" = "a8fc5351b734ef48", ".out-of-scope/generated-subjects-and-history-weighting.md" = "07ee72d09c6f005a", "pyproject.toml" = "94038d848f7c0b1e", "tests/fixtures/judgment_agent_golden/count_consistency_known_false/repo/ROADMAP.md" = "24be61be2e348715" }
+subjects = { ".claude-plugin/plugin.json" = "f3a81dfe1e863807", ".out-of-scope/adr-status-notes-as-churn.md" = "7bc84c78d3c4041e", ".out-of-scope/comment-only-churn.md" = "a8fc5351b734ef48", ".out-of-scope/generated-subjects-and-history-weighting.md" = "07ee72d09c6f005a", "pyproject.toml" = "b44d5808453612d1", "tests/fixtures/judgment_agent_golden/count_consistency_known_false/repo/ROADMAP.md" = "24be61be2e348715" }
 
 [[mark]]
 file = "AGENTS.md"
@@ -132,11 +132,11 @@ file = "AGENTS.md"
 mode = "stale-claims"
 unit = "8e4f8ea8f0f2e26d"
 copies = 1
-note = "the agent read the manifests, test_plugin_manifest.py, ADR 0004 and installation.md: the two versions pinned equal, the tag rule, the changelog entry and the append-only rule hold, current; Claude Code wrote and opened 0.38.2's CHANGELOG.md entry. Not checked: that claude plugin update gates its cache refresh on the version, Claude Code's own behaviour, not observable here"
+note = "the agent read the manifests, test_plugin_manifest.py, ADR 0004 and installation.md: the two versions pinned equal, the tag rule and the append-only rule hold; Claude Code wrote and opened 0.38.3's CHANGELOG.md entry. Not checked: that claude plugin update gates its cache refresh on the version, Claude Code's own behaviour, not observable here"
 by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
 approved_by = "Kevin Rogers"
 extent = "partial"
-subjects = { ".claude-plugin/plugin.json" = "14047e249efdc692", "decisions/0004-docs-is-the-user-facing-tree.md" = "84534f73ba887979", "pyproject.toml" = "94038d848f7c0b1e", "tests/test_plugin_manifest.py" = "50834b11b663da44" }
+subjects = { ".claude-plugin/plugin.json" = "f3a81dfe1e863807", "decisions/0004-docs-is-the-user-facing-tree.md" = "84534f73ba887979", "pyproject.toml" = "b44d5808453612d1", "tests/test_plugin_manifest.py" = "50834b11b663da44" }
 
 [[mark]]
 file = "AGENTS.md"
@@ -153,10 +153,10 @@ file = "AGENTS.md"
 mode = "stale-claims"
 unit = "c4e83690fc1a828d"
 copies = 1
-note = "the agent read pyproject.toml, uv.lock and ADR 0008: the dev-group pyright pin and its lock hold, current; Claude Code ran the verify block, which printed the expected line, found pyright-python's _utils.py:125 gating its warnings on PYRIGHT_PYTHON_IGNORE_WARNINGS, and ran uv run with a mismatched VIRTUAL_ENV, which warned, and with -q, which didn't"
+note = "the agent read pyproject.toml and ADR 0008: the dev-group pyright pin holds; Claude Code opened uv.lock's pyright 1.1.414 entry, ran the verify block, which printed the expected line, found pyright-python's _utils.py:125 gating its warning on PYRIGHT_PYTHON_IGNORE_WARNINGS, and ran uv run with a mismatched VIRTUAL_ENV, which warned, and with -q, which didn't; current and true"
 by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
 approved_by = "Kevin Rogers"
-subjects = { "decisions/0008-a-command-names-its-own-environment.md" = "44a8e0ed95bc0e7e", "pyproject.toml" = "94038d848f7c0b1e", "uv.lock" = "9e51b958b9ffbcba" }
+subjects = { "decisions/0008-a-command-names-its-own-environment.md" = "44a8e0ed95bc0e7e", "pyproject.toml" = "b44d5808453612d1", "uv.lock" = "47e4edd5f1ba7503" }
 
 [[mark]]
 file = "AGENTS.md"
@@ -272,10 +272,10 @@ file = "README.md"
 mode = "claim-words-counts"
 unit = "1e9f41661b0859ab"
 copies = 1
-note = "read against SKILL.md, docs/reading-agent.md and the contract: a cap of ten findings sharing subjects, unit and subjects read in full, a verdict per claim, no mark written; current and true"
+note = "read the skill's step 2 and docs/reading-agent.md: the cap is 10 findings sharing subjects; current and true"
 by = "claims:reading-agent (sonnet)"
 approved_by = "Kevin Rogers"
-subjects = { "docs/reading-agent.md" = "12b82cffb7bb8742" }
+subjects = { "docs/reading-agent.md" = "7eaf8f2bda570de2" }
 
 [[mark]]
 file = "README.md"
@@ -302,10 +302,10 @@ file = "README.md"
 mode = "claim-words-totalising"
 unit = "1e9f41661b0859ab"
 copies = 1
-note = "read against SKILL.md, docs/reading-agent.md and the contract: a cap of ten findings sharing subjects, unit and subjects read in full, a verdict per claim, no mark written; current and true"
+note = "read the skill's step 2, docs/reading-agent.md and the contract: up to ten findings sharing subjects, the unit and every named file read in full, a verdict per claim, never a mark; current and true"
 by = "claims:reading-agent (sonnet)"
 approved_by = "Kevin Rogers"
-subjects = { "docs/reading-agent.md" = "12b82cffb7bb8742" }
+subjects = { "docs/reading-agent.md" = "7eaf8f2bda570de2" }
 
 [[mark]]
 file = "README.md"
@@ -362,10 +362,10 @@ file = "README.md"
 mode = "stale-claims"
 unit = "4abe336640ffcdc1"
 copies = 1
-note = "batched read: the five surfaces, the hook, the skill and the reading-agent bullet hold against installation.md, SKILL.md and the contract; Claude Code read docs/configuring.md's fail_on_unmarked section and checks/judgment-agent.md for the judgment-agent bullet, and claims/cli.py, an adapter over claims.runner.run, for the run() seam; current and true"
+note = "the agent read the skill, the contract and docs/reading-agent.md: five surfaces, the skill and the reading-agent bullet (cap 10) hold; Claude Code read configuring.md's fail_on_unmarked, nudge.py's not-active nudge, and cli.py, an adapter over claims.runner.run; current and true"
 by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
 approved_by = "Kevin Rogers"
-subjects = { "docs/installation.md" = "2afa94cb7e216b34", "docs/reading-agent.md" = "33b4fa4bf33fdfb1" }
+subjects = { "docs/installation.md" = "2afa94cb7e216b34", "docs/reading-agent.md" = "7eaf8f2bda570de2" }
 
 [[mark]]
 file = "README.md"
@@ -516,16 +516,6 @@ unit = "82a9c12b787d005c-769dae6a29e5b056"
 copies = 1
 note = "check_links.py re-resolves a failed link through historical.py's HistoricalResolver at the blamed commit and its parents, shared with check_file_refs.py"
 by = "claims:reading-agent (sonnet), batched"
-approved_by = "Kevin Rogers"
-subjects = {}
-
-[[mark]]
-file = "claims/skill/SKILL.md"
-mode = "claim-words-about-elsewhere"
-unit = "0dcee923ba84cd00"
-copies = 1
-note = "read reading_agent.md's Input and kinds and docs/reading-agent.md: a finding needing trees is re-sent with them and their tree_line, alone; current and true"
-by = "claims:reading-agent (sonnet)"
 approved_by = "Kevin Rogers"
 subjects = {}
 
@@ -733,7 +723,7 @@ file = "claims/skill/SKILL.md"
 mode = "claim-words-counts"
 unit = "86096646cb676b5d"
 copies = 1
-note = "read against docs/reading-agent.md and ADR 0022 in full: the cap of 10 agrees with the page and 0022's Status, where sizes 5 and 10 passed in 200 calls each and 10 is the largest size measured; current and true"
+note = "read docs/reading-agent.md's runs, ADR 0022 and the harness: 5 and 10 passed ADR 0022's bar in 200 runs each, SIZES tops out at 10, a larger group is split; current and true"
 by = "claims:reading-agent (sonnet)"
 approved_by = "Kevin Rogers"
 subjects = {}
@@ -823,10 +813,20 @@ file = "claims/skill/SKILL.md"
 mode = "claim-words-counts"
 unit = "e23baaecee337b01"
 copies = 1
-note = "read against docs/reading-agent.md and ADR 0022 in full: the cap of 10 agrees with the page and 0022's Status, where sizes 5 and 10 passed in 200 calls each and 10 is the largest size measured; current and true"
+note = "read docs/reading-agent.md's runs, ADR 0022 and the harness: 5 and 10 passed ADR 0022's bar in 200 runs each, SIZES tops out at 10, a larger group is split; current and true"
 by = "claims:reading-agent (sonnet)"
 approved_by = "Kevin Rogers"
-subjects = { "docs/reading-agent.md" = "12b82cffb7bb8742" }
+subjects = { "docs/reading-agent.md" = "7eaf8f2bda570de2" }
+
+[[mark]]
+file = "claims/skill/SKILL.md"
+mode = "claim-words-counts"
+unit = "f8d8a026ab2ca201"
+copies = 1
+note = "read the contract, docs/reading-agent.md and ADR 0022's #315 amendment: a finding needing trees is re-sent alone with its trees and tree_line, one call each; current and true"
+by = "claims:reading-agent (sonnet)"
+approved_by = "Kevin Rogers"
+subjects = {}
 
 [[mark]]
 file = "claims/skill/SKILL.md"
@@ -875,6 +875,16 @@ unit = "4ce53a05c135ca97"
 copies = 1
 note = "read SKILL.md in full plus cli.py's approve/dispatch and fold.py's fold_approvals: both commands and `--apply` exist, and SKILL.md has no instruction that contradicts 'never'. The claim is a policy directive, so this is a consistency check only. All claims true."
 by = "claims:reading-agent (sonnet)"
+approved_by = "Kevin Rogers"
+subjects = {}
+
+[[mark]]
+file = "claims/skill/SKILL.md"
+mode = "claim-words-totalising"
+unit = "5597ea04c6a9a933"
+copies = 1
+note = "the agent read ADRs 0021 and 0022, the docs page and the harness: only the small root's 03-history carries trees and no recorded run batched it, 0021's principle, size one; Claude Code opened 03-history.finding.txt and the large root's 06-hold-length expected kinds, intended, read at the root; current and true"
+by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
 approved_by = "Kevin Rogers"
 subjects = {}
 
@@ -1076,6 +1086,16 @@ note = "judgment_agent.py's two modes are advisory candidates, and the check onl
 by = "claims:reading-agent (sonnet), batched"
 approved_by = "Kevin Rogers"
 subjects = { "claims/checks/judgment_agent.py" = "32fefcba3bda8f4f" }
+
+[[mark]]
+file = "claims/skill/SKILL.md"
+mode = "claim-words-totalising"
+unit = "ad2605266d31ecbf"
+copies = 1
+note = "the agent read claims/reading.py: _unread holds read only to the unit and named subjects, not trees, so a tree left unread can reach a mark; Claude Code read issue #298, a six-tree-pair unit batched in two came back with no tree opened; current and true"
+by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
+approved_by = "Kevin Rogers"
+subjects = {}
 
 [[mark]]
 file = "claims/skill/SKILL.md"
@@ -1514,10 +1534,10 @@ file = "decisions/0008-a-command-names-its-own-environment.md"
 mode = "stale-claims"
 unit = "86ae35d58a6aa3b5"
 copies = 1
-note = "the agent read executable_claims.py's run and pyproject.toml, uv.lock and AGENTS.md: a command runs as written on the inherited PATH, stderr is compared with stdout, check-cli-flags runs ./<script> --help, and the repo's claim names its environment, current; Claude Code opened executable_claims.py:636-680 and check_cli_flags.py's _runnable and command, and ran uv run with a mismatched VIRTUAL_ENV, which warned on stderr"
+note = "the agent read executable_claims.py's run, pyproject.toml and AGENTS.md: a command runs as written, stderr is compared with stdout, the repo's claim names its environment; Claude Code opened check_cli_flags.py's _runnable and command, and ran uv run with a mismatched VIRTUAL_ENV, which warned, and with -q, which didn't; current and true"
 by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
 approved_by = "Kevin Rogers"
-subjects = { "pyproject.toml" = "94038d848f7c0b1e" }
+subjects = { "pyproject.toml" = "b44d5808453612d1" }
 
 [[mark]]
 file = "decisions/0009-stale-claims-is-diff-scoped.md"
@@ -2266,6 +2286,16 @@ subjects = {}
 [[mark]]
 file = "decisions/0021-a-reading-batch-is-only-as-large-as-a-golden-run-proves.md"
 mode = "restatement-ngram"
+unit = "f4c88a51c741d0f3-96c67c13b742a7ff"
+copies = 1
+note = "read 0021's Decision against SKILL.md step 5, docs/reading-agent.md and 0022's #315 amendment: re-sent with its trees apart from its batch, others' verdicts standing, still holds; alone is stricter, not contrary; current, delivered intended"
+by = "claims:reading-agent (sonnet)"
+approved_by = "Kevin Rogers"
+subjects = {}
+
+[[mark]]
+file = "decisions/0021-a-reading-batch-is-only-as-large-as-a-golden-run-proves.md"
+mode = "restatement-ngram"
 unit = "f809ab6934b37377-b6d6d67372a0592b"
 copies = 1
 note = "read the ADR in full, SKILL.md and docs/reading-agent.md: the rationale that a cheaper, sometimes-wrong reading writes marks hiding false claims is restated on the page, and the conditional rule held, a batch of 5 passing and the cap rising to it; current and true"
@@ -2330,21 +2360,21 @@ file = "decisions/0021-a-reading-batch-is-only-as-large-as-a-golden-run-proves.m
 mode = "stale-claims"
 unit = "073c1634c496cdb6"
 copies = 1
-note = "the agent read 0018, 0019, the skill, the contract and the harness: builds-on, #290's rule, #304's harness and contract rules and the 0022 line hold, current; Claude Code read issue #274, whose title matches, and kept the prior reading of the past amendments at their written trees, which haven't changed, and #287's bar superseded by 0022, true at 2817b0e. Not checked: #281's account of the four failed runs' outcomes, which only the project's own prose records"
+note = "the agent read 0022, the skill, the contract and the harness: #290's rule, #304's harness and contract rules, #302's plan and the 0022 line hold, current; Claude Code read issue #274, whose title matches, checked 0018 and 0019 exist and that matched() gives a non-array no objects, and kept the prior reading of the past amendments at their unchanged written trees and #287's bar, superseded by 0022, true at 2817b0e. Not checked: #281's account of the four failed runs' outcomes, which only the project's own prose records"
 by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
 approved_by = "Kevin Rogers"
 extent = "partial"
-subjects = { "decisions/0018-the-reader-and-the-approver-are-recorded-apart.md" = "50487915a0cbd9ae", "decisions/0019-claims-are-intended-current-superseded-or-past.md" = "f27ce5ba82baa739", "decisions/0022-a-golden-run-rejects-only-what-the-session-cannot-catch.md" = "05ae60ae5d03f53f", "docs/reading-agent.md" = "12b82cffb7bb8742" }
+subjects = { "decisions/0018-the-reader-and-the-approver-are-recorded-apart.md" = "50487915a0cbd9ae", "decisions/0019-claims-are-intended-current-superseded-or-past.md" = "f27ce5ba82baa739", "decisions/0022-a-golden-run-rejects-only-what-the-session-cannot-catch.md" = "c1cdbbbe6fc8abbc", "docs/reading-agent.md" = "7eaf8f2bda570de2" }
 
 [[mark]]
 file = "decisions/0021-a-reading-batch-is-only-as-large-as-a-golden-run-proves.md"
 mode = "stale-claims"
 unit = "de00163e80311042"
 copies = 1
-note = "the agent read the contract, the nine-step skill and CONTEXT.md: those hold, current; the --batched sentence is superseded by #281's Status line and the cost-what-they-did-before sentence by #289's cap of 5, both true at 398a9b3, where the harness had --batched and SKILL.md capped a batch at 1, as Claude Code read there; Claude Code git-grepped claims, scripts and tests for the batched suffix and nothing reads it"
+note = "the agent read the contract, the nine-step skill and CONTEXT.md: those hold, current; the --batched and cost-what-they-did-before sentences are superseded, kept at their unchanged tree 398a9b3 as the prior mark read them; Claude Code git-grepped claims, scripts and tests for the batched suffix and nothing reads it"
 by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
 approved_by = "Kevin Rogers"
-subjects = { "CONTEXT.md" = "845dbf913360cf61", "claims/subagent/reading_agent.md" = "4a8f393aaafd8e10", "docs/reading-agent.md" = "12b82cffb7bb8742", "scripts/run_reading_agent_golden.py" = "c2cee47c435be81f" }
+subjects = { "CONTEXT.md" = "845dbf913360cf61", "claims/subagent/reading_agent.md" = "4a8f393aaafd8e10", "docs/reading-agent.md" = "7eaf8f2bda570de2", "scripts/run_reading_agent_golden.py" = "c2cee47c435be81f" }
 
 [[mark]]
 file = "decisions/0022-a-golden-run-rejects-only-what-the-session-cannot-catch.md"
@@ -2364,20 +2394,20 @@ file = "decisions/0022-a-golden-run-rejects-only-what-the-session-cannot-catch.m
 mode = "stale-claims"
 unit = "86ae35d58a6aa3b5"
 copies = 1
-note = "read against the harness, claims/reading.py, docs/reading-agent.md and SKILL.md: caught is what check_reading flags, the three classes, pricing, the two-part bar, the fixed runs and regrading all hold; current and true"
+note = "read the Decision against the harness, claims/reading.py and docs/reading-agent.md: caught is what check_reading flags, the three classes, pricing, the two-part bar, fixed runs, pins and regrading hold; current and true"
 by = "claims:reading-agent (sonnet)"
 approved_by = "Kevin Rogers"
-subjects = { "docs/reading-agent.md" = "12b82cffb7bb8742" }
+subjects = { "docs/reading-agent.md" = "7eaf8f2bda570de2" }
 
 [[mark]]
 file = "decisions/0022-a-golden-run-rejects-only-what-the-session-cannot-catch.md"
 mode = "stale-claims"
 unit = "de00163e80311042"
 copies = 1
-note = "the agent read the harness, claims/reading.py, docs/reading-agent.md and CONTEXT.md: the classes, summary, exit code, saved root, Flag's file, the docs bar and Caught problem hold, current; the runs-left-for-later sentence is superseded by this commit's Status amendment recording them, true at 61d78d7, where Claude Code found no 0022 run recorded"
+note = "the agent read the harness, claims/reading.py, docs/reading-agent.md and CONTEXT.md: the classes, summary, exit code, saved root, Flag's file, the docs bar and Caught problem hold, current; the runs-left-for-later sentence is superseded by the Status amendment recording the runs, which also delivers its result-in-an-amendment promise, as the prior mark read it"
 by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
 approved_by = "Kevin Rogers"
-subjects = { "CONTEXT.md" = "845dbf913360cf61", "docs/reading-agent.md" = "12b82cffb7bb8742", "scripts/run_reading_agent_golden.py" = "c2cee47c435be81f" }
+subjects = { "CONTEXT.md" = "845dbf913360cf61", "docs/reading-agent.md" = "7eaf8f2bda570de2", "scripts/run_reading_agent_golden.py" = "c2cee47c435be81f" }
 
 [[mark]]
 file = "docs/SUMMARY.md"
@@ -2934,10 +2964,10 @@ file = "docs/installation.md"
 mode = "claim-words-about-elsewhere"
 unit = "22469f6668f40d33"
 copies = 1
-note = "the agent read ci.yml's Claims job: a checkout runs python3 -m claims.cli with no install, current and true; Claude Code opened pyproject.toml's empty dependencies and confirmed claims/cli.py"
-by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
+note = "read installation.md, cli.py, pyproject.toml and ci.yml: claims.cli runs as a module with no dependencies, as the repo's own CI runs it; current and true"
+by = "claims:reading-agent (sonnet)"
 approved_by = "Kevin Rogers"
-subjects = { "uv.lock" = "9e51b958b9ffbcba" }
+subjects = { "uv.lock" = "47e4edd5f1ba7503" }
 
 [[mark]]
 file = "docs/installation.md"
@@ -2964,10 +2994,10 @@ file = "docs/installation.md"
 mode = "stale-claims"
 unit = "12f337ae2821f577"
 copies = 1
-note = "the agent read cli.py's main, gate.py, runner.py, pre_commit.py and the pyproject entry: the command line, summary line, exit codes, hook-versus-CLI switches and judgment-agent split hold, current; Claude Code opened cli.py's --repo-root and --diff-range defaults, config.py's has_config, judgment_agent.py's docstring and SKILL.md's on-demand config review section"
+note = "the agent read cli.py, gate.py, config.py and the judgment-agent page: the command line, defaults, summary line, exit codes and hook-versus-CLI switches hold; Claude Code opened runner.py's format_findings and ran uvx --from git+https://github.com/or1can/claims@v0.38.2 claims --help, which ran; current and true"
 by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
 approved_by = "Kevin Rogers"
-subjects = { "docs/checks/judgment-agent.md" = "0a229b2658be12de", "uv.lock" = "9e51b958b9ffbcba" }
+subjects = { "docs/checks/judgment-agent.md" = "0a229b2658be12de", "uv.lock" = "47e4edd5f1ba7503" }
 
 [[mark]]
 file = "docs/installation.md"
@@ -3093,6 +3123,16 @@ note = "SUMMARY.md puts the gate checks next, executable-claims first"
 by = "claims:reading-agent (sonnet), batched"
 approved_by = "Kevin Rogers"
 subjects = { "docs/checks/executable-claims.md" = "1951d594661e2765" }
+
+[[mark]]
+file = "docs/reading-agent.md"
+mode = "stale-claims"
+unit = "ff2555bec4948ecb"
+copies = 1
+note = "read the bar against ADR 0022's Decision and the harness: classes, the two-part bar, fixed counts, pins, named batches and the 5-then-10 order hold, cap 10; current and true"
+by = "claims:reading-agent (sonnet)"
+approved_by = "Kevin Rogers"
+subjects = { "decisions/0021-a-reading-batch-is-only-as-large-as-a-golden-run-proves.md" = "4ede9eaab358b311", "decisions/0022-a-golden-run-rejects-only-what-the-session-cannot-catch.md" = "c1cdbbbe6fc8abbc", "scripts/run_reading_agent_golden.py" = "c2cee47c435be81f" }
 
 [[mark]]
 file = "docs/tutorial.md"
