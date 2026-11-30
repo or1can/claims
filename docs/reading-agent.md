@@ -340,10 +340,14 @@ claims holds only in a tree, and the files it is settled by are listed
 as ones that have to be read. Two of the current claims are false. Four
 companion findings, three sections and one sentence on other pages, share
 the record's two modules and need no tree. Two are all true where the
-record holds a false claim about the same module.
+record holds a false claim about the same module. Three more are single
+sentences, each a past claim sent with its trees, as a finding is re-sent
+for them: two are read at the copy of the retry module the record's own
+past claim about a fixed wait needs, and one at an earlier commit no other
+finding names, whose copy differs from every other.
 
 `python3 scripts/run_reading_agent_golden.py --model <model>` runs each
-of the thirty-six findings alone against the real model, one API call each.
+of the thirty-nine findings alone against the real model, one API call each.
 `--only` runs just the fixture or the finding it names, and may be repeated.
 `--batch`, with `5a`, `5b` or `10`, hands one named batch of the large
 root's findings to one call. These are the batches a cap rests on:

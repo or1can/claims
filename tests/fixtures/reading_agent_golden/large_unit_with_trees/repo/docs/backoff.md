@@ -8,3 +8,7 @@ longer than 10 minutes.
 ## Giving up
 
 A job that keeps failing ends in the dead-letter queue.
+
+## History
+
+`delay` used to return the same wait whatever attempt it was given.

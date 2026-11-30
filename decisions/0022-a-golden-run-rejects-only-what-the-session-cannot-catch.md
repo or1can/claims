@@ -120,9 +120,14 @@ record's Consequences leave for later is `large_unit_with_trees`, a root
 of its own, so the large root's runs above stand as they are. Its one
 `stale-claims` unit holds 22 claims, six of them past or superseded and
 sent with the trees each is read at, beside four companion findings that
-share its subjects and need none. No run has been made on it. The counts,
-pins and named batches its runs need are fixed in an amendment here
-before the first of them, and until a run passes this bar a finding
+share its subjects and need none. Three more findings are single past
+claims sent with their trees, as the skill re-sends a finding for them:
+two need the same file at the same tree as one of the unit's claims, and
+one a tree no other finding names. So one set of runs can measure both
+the unit batched on a first pass and re-sends batched, sharing a tree or
+not, which #315's amendment waits for. No run has been made on it. The
+counts, pins and named batches its runs need are fixed in an amendment
+here before the first of them, and until a run passes this bar a finding
 re-sent with its trees still goes to the agent alone.
 
 ## Context

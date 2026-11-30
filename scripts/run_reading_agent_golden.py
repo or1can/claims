@@ -101,7 +101,9 @@ path at two trees meets in one call. `--root trees` draws from
 `large_unit_with_trees`, #298's root: one `stale-claims` unit of 22
 claims, six of them past or superseded and re-sent with the trees
 `claim-trees` names for them, then four findings that share its subjects
-and need no tree. No cap rests on it yet. `--stress` runs
+and need no tree, then three single past claims sent with their trees,
+two read at a tree file the unit needs too and one at a tree of its own.
+No cap rests on it yet. `--stress` runs
 every other fixture's findings in one call, each fixture's `repo/` copied
 under its own prefix, `f01/` and on, in one root, and the paths each
 finding names moved with it. Those fixtures are unrelated, which no

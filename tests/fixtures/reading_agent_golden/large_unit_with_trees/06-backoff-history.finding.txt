@@ -1,0 +1,7 @@
+[advisory] docs/backoff.md:14 (temporal-words-phrase) `delay` used to return the same wait whatever attempt it was given.
+
+Subjects: relay/retry.py
+Root: the working directory
+Trees, named from docs/backoff.md:14:
+written 572470d527f60ecee41458e608ed8f677209868c {root}/.claims/trees/572470d527f60ecee41458e608ed8f677209868c
+before c04b5466ccdc48e129569cf08e9b637b3e73233c {root}/.claims/trees/c04b5466ccdc48e129569cf08e9b637b3e73233c
