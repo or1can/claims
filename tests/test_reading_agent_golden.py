@@ -62,6 +62,7 @@ from scripts.run_reading_agent_golden import (  # noqa: E402
     Problem,
     _bound,
     _copied,
+    _exit_code,
     _extract_array,
     _findings,
     _fixture_dirs,
@@ -1180,6 +1181,22 @@ class BarTest(unittest.TestCase):
         self.batched[0] = _record(self.batch, *[(0, *NOT_CAUGHT)] * 10)
         self.assertEqual(self._short(), "")
 
+    def test_a_problem_not_caught_in_a_finding_the_check_flags_is_caught_with_it(self) -> None:
+        # The session re-sends a finding the check flags, so nothing of that
+        # reading reaches a mark: 10 re-sends, 140 + 10 * 300 / 1000 a finding.
+        self.batched[:10] = [_record(self.batch, (i % 5, *NOT_CAUGHT), (i % 5, "cited", CAUGHT)) for i in range(10)]
+        self.assertEqual(self._short(), "")
+        summary = _summary(self.batched, self.alone)
+        self.assertEqual(summary[0], "failed runs of 200: 0 rejecting, 10 caught, 0 counted")
+        self.assertIn("tokens per finding: batched 143, with 10 re-sends; alone 300", summary)
+        self.assertEqual(_exit_code(self.batched[:10], []), 0)
+
+    def test_a_problem_caught_in_another_finding_of_the_call_leaves_one_not_caught(self) -> None:
+        self.batched[:10] = [_record(self.batch, (0, *NOT_CAUGHT), (1, "cited", CAUGHT)) for _ in range(10)]
+        self.assertIn("on problems not caught batched is over 0.01", self._short())
+        self.assertEqual(_summary(self.batched, self.alone)[0], "failed runs of 200: 10 rejecting, 10 caught, 0 counted")
+        self.assertEqual(_exit_code(self.batched[:10], []), 1)
+
     def test_a_failed_call_is_a_problem_not_caught_in_each_of_its_findings(self) -> None:
         self.batched[0] = _record(self.batch, (0, "call", REJECTING), claims={})
         self.assertIn("on problems not caught batched is over 0.01", self._short())
@@ -1823,14 +1840,18 @@ class MainTest(unittest.TestCase):
         self.assertIn("only partly read", out)
 
     def test_evidence_the_call_did_not_open_is_reported_with_its_class(self) -> None:
-        for read, problems, code in (
-            ([], [("cited", CAUGHT), ("no-file", CAUGHT)], 0),
-            (["settings.py"], [("no-file", CAUGHT), ("unopened", REJECTING)], 1),
+        # A rejecting problem beside a caught one in its finding is caught
+        # with it, since the session re-sends the finding.
+        for read, no_file, problems, code in (
+            ([], True, [("cited", CAUGHT), ("no-file", CAUGHT)], 0),
+            (["settings.py"], True, [("no-file", CAUGHT), ("unopened", REJECTING)], 0),
+            (["settings.py"], False, [("unopened", REJECTING)], 1),
         ):
             report = _passing_report(self.batch[0])
             report["read"] += read
             report["claims"][0]["evidence"] = "settings.py:3"
-            report["claims"][1]["evidence"] = "the code"
+            if no_file:
+                report["claims"][1]["evidence"] = "the code"
             self._reply([report, _passing_report(self.batch[1])], [p for f in self.batch for p in f.must_read])
             self.assertEqual(self._main("--root", "small", "--batch-size", "2", "--output-dir", str(self.out))[0], code)
             (saved,) = self.out.iterdir()
