@@ -449,8 +449,8 @@ Size 10, if 5 passes, is `--batch 10 --repeat 200`, graded against the
 same `<alone>`. The runs recorded below were made under
 [ADR 0021](../decisions/0021-a-reading-batch-is-only-as-large-as-a-golden-run-proves.md)'s
 earlier bar, and are evidence for nothing under this one, except the
-runs of sizes 5 and 10 that follow size 10's third measurement, which
-are this bar's.
+runs of sizes 5 and 10 that follow size 10's third measurement, and the
+readings of an expired mark's context after them, which are this bar's.
 
 ### The runs
 
@@ -817,6 +817,33 @@ failed runs of 600: 0 rejecting, 8 caught, 57 counted
 claims listed per finding: 1.80
 not caught per finding read: batched 0.0000, bound 0.0050; limit 0.01
 ```
+
+Those runs never passed an expired mark's kind and note, so whether that
+context leads the agent to call a now-current claim superseded was
+measured apart, under the amendment ADR 0022 records for it, fixed
+before the first run. That error is not caught: the session would make trees for the
+superseded kind, and the claim, read at them, would hold. The fixture is
+the decision record whose superseding record was reverted, sent alone
+with the mark's stored kind, superseded, and its note, and no trees. It
+was read alone 300 times, the count at which none observed bounds the
+rate at 1% or below, on 30 November 2026, on `claude-sonnet-5-5`, Claude
+Code 2.1.311 and medium effort, with auto-update off, and all 300 saved
+the same contract digest. No call failed and every reading returned a
+report. Run as fifteen chunks of 20, `python3
+scripts/run_reading_agent_golden.py --only
+expired_superseded_mark_now_current --repeat 20 --output-dir <chunk>`,
+and captured from `--saved <chunk> ...` over the fifteen:
+
+```
+failed runs of 300: 0 rejecting, 0 caught, 0 counted
+claims listed per finding: 2.00
+not caught per finding read: batched 0.0000, bound 0.0099; limit 0.01
+```
+
+The bound is within 1%, so the runs pass, and the skill goes on passing
+an expired mark's kind and note. Every claim came back current and
+`true`, and every note named the mark's kind or the record it cited and
+set it aside, since that record is no longer in the root.
 
 The stress pack failed 16 of its 20 runs, in four findings. The decision
 record's undelivered claim came back current rather than intended in 11

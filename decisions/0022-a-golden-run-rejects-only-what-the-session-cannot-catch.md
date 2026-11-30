@@ -103,6 +103,18 @@ come back current, and true, as the root decides.
   given no kind and no note, or the note alone, in an issue of its own.
   This one changes neither the skill nor the agent's contract.
 
+Amended again by the runs #319 fixed, which pass the bar. All 300 ran on
+30 November 2026 on `claude-sonnet-5-5`, Claude Code 2.1.311, effort
+medium, with auto-update off, under one contract digest, as fifteen
+chunks of 20. No call failed, so none was discarded, and every reading
+returned a report, so none was run again. One call made before them, to
+see the harness run the fixture, is not among them. None of the 300 had a
+problem of any class: every claim came back current and `true`, a bound
+of 0.0099 against the limit of 1%. Every note named the expired mark's
+kind or the record it named and set it aside, since nothing in the root
+replaces the Decision. The skill goes on passing an expired mark's kind
+and note. `docs/reading-agent.md` holds the runs.
+
 ## Context
 
 0021's bar rejected a size on any one rejecting problem. The agent
