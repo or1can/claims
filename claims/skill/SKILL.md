@@ -303,7 +303,9 @@ step's detail follows it.
      pass's `read` gave in full, at the same tree, stays opened;
    - **`cited`, a claim citing a file that isn't in `read`**, at the
      claim's own tree, or lines outside the lines or section its `read`
-     entry gives, even where its other cited files were read;
+     entry gives, even where its other cited files were read; or a claim
+     read at one of the finding's trees that cites no file in it, such as
+     only the trees either side;
    - **`no-file`, a claim whose evidence names no file:** a bare file
      name, such as `store.py` for `src/store.py` <!-- example -->, names none;
    - **`no-claims`, an object listing no claims:** nothing in its unit
@@ -325,7 +327,8 @@ step's detail follows it.
      against each claim that rests on it, as you do when a re-send
      leaves it unopened again;
    - **`cited`, a file or lines it didn't open:** open the cited lines
-     yourself, with enough around them to settle the claim;
+     yourself, at the claim's own tree, with enough around them to settle
+     the claim;
    - **`no-file`, no file named:** find what settles the claim and open
      that;
    - **something absent or unused:** search the tracked files yourself,

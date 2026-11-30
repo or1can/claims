@@ -198,7 +198,8 @@ such as `store.py` for `src/store.py` <!-- example -->, names no file. Its types
 - `read`: the unit, or a subject the root holds, missing from `read` or
   listed with only some of its lines or another section.
 - `cited`: a `true` claim citing a file not in `read` at the claim's own
-  tree, or lines outside what its `read` entry gives.
+  tree, or lines outside what its `read` entry gives, or a `true` claim
+  read at one of the finding's trees citing no file in that tree.
 - `no-file`: a `true` claim whose evidence names no file.
 - `no-claims`: an object listing no claims. The finding is re-sent
   alone.
@@ -213,8 +214,10 @@ marking:
   or the session reads the subject in full itself.
 - A `true` claim citing a file not listed as read at the claim's own
   tree, or lines outside what was read of it, is unsettled, even where
-  its other cited files were read. The session opens the cited lines
-  itself, with enough around them to settle the claim, at that tree.
+  its other cited files were read. So is one read at a tree that cites
+  no file in it, as when it rests on the trees either side. The session
+  opens the cited lines itself, with enough around them to settle the
+  claim, at that tree.
 - A `true` claim whose evidence names no file is unsettled too. The
   session finds what settles it and opens that.
 - A claim that something is absent or unused, resting on a search, is

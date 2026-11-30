@@ -11,6 +11,13 @@ reached you, not just that one was pushed upstream.
 
 ## [Unreleased]
 
+## [0.38.5] - 2026-11-30
+
+- Fixed: `check-reading` flags, as `cited`, a `true` claim read at one of
+  the finding's trees whose evidence cites no file in that tree. Before,
+  a claim could rest wholly on other trees' files, such as the commits
+  either side, and be marked as read at a tree nobody opened.
+
 ## [0.38.4] - 2026-11-30
 
 - Fixed: `check-reading` flags a finding whose unit the reading agent

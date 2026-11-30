@@ -198,6 +198,24 @@ class CheckReadingTests(unittest.TestCase):
         self.assertEqual(self._types([_report(claims=claims)]), ["cited"])
 
 
+    def test_a_claim_read_at_a_tree_has_to_cite_a_file_there(self) -> None:
+        # #298's run 10: a past claim read at one tree, citing only the
+        # trees either side of it, which were opened, where its own wasn't.
+        other = "9f8e7d6c5b4a39281706f5e4d3c2b1a098765432"
+        for commit in (COMMIT, other):
+            tree = self.root / ".claims" / "trees" / commit / "src"
+            tree.mkdir(parents=True)
+            (tree / "cache.py").write_text("old\nold\nold\n", encoding="utf-8")
+        self.sent[0]["trees"] = [f"before {COMMIT} {tree.parent.parent / COMMIT}", f"written {other} {tree.parent}"]
+        read = ["docs/guide.md", "src/cache.py", f".claims/trees/{COMMIT}/src/cache.py", f".claims/trees/{other}/src/cache.py"]
+        elsewhere = _claim(evidence=f".claims/trees/{other}/src/cache.py:3", tree=f"before {COMMIT}", kind="past")
+        code, flagged = self._check([_report(claims=[elsewhere], read=read)])
+        self.assertEqual(code, 1)
+        self.assertEqual(flagged, [f'{NAME} cited: "The cache has one reader, `get`." is read at {COMMIT[:7]} but cites no file there'])
+        # Citing its own tree beside another, to compare them, is reading it there.
+        both = _claim(evidence=f".claims/trees/{COMMIT}/src/cache.py:3; .claims/trees/{other}/src/cache.py:3", tree=f"before {COMMIT}", kind="past")
+        self.assertEqual(self._types([_report(claims=[both], read=read)]), [])
+
     def test_a_true_claim_whose_evidence_names_no_file_is_flagged(self) -> None:
         # A bare file name names no file: `cache.py` is `src/cache.py`.
         for evidence in ("the docstring says so", "cache.py:3", "src/cache.py:3 and src/gone.py:4"):
