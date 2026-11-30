@@ -1,0 +1,1 @@
+{"false_claims": ["takes the `DeadLetter` itself"], "outside_unit": ["Stop taking jobs"], "kinds": {"attempts reset to 0": "current", "takes the `DeadLetter` itself": "current"}, "settled_by": {"attempts reset to 0": "relay/queue.py:52-60", "takes the `DeadLetter` itself": "relay/queue.py:52-60"}}

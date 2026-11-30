@@ -320,7 +320,7 @@ apart from the rest; here it stays, so that one path at two trees meets
 in one call. A finding fails if it lists another's claim as its own, and
 the kind of every claim is judged.
 
-The last is a large root of ten findings that share subjects, and the
+A large root of ten findings that share subjects follows, and the
 kind of every claim in it is judged too. They name a stock ledger of 358
 lines, a planner of 213, or both, and the first two are a pair needing
 opposite verdicts. Four findings hold a false claim that depends on code
@@ -330,8 +330,24 @@ sets at 25, or a case size that is right. Two say that nothing uses
 something: that nothing calls a method, which is true, and that nothing
 reads a field, which another file does.
 
+The last root is one large unit whose readings need trees. It is a
+decision record's Status section of 22 claims about a job queue's
+retries, one paragraph for each of five amendments. Four of its claims
+are past ("Before this amendment, it was tried 3 times") and two are
+superseded by a later amendment, so the finding carries six sets of
+trees, as `claim-trees` names them, over six commits. Each of those six
+claims holds only in a tree, and the files it is settled by are listed
+as ones that have to be read. Two of the current claims are false. Four
+companion findings, three sections and one sentence on other pages, share
+the record's two modules and need no tree. Two are all true where the
+record holds a false claim about the same module. Three more are single
+sentences, each a past claim sent with its trees, as a finding is re-sent
+for them: two are read at the copy of the retry module the record's own
+past claim about a fixed wait needs, and one at an earlier commit no other
+finding names, whose copy differs from every other.
+
 `python3 scripts/run_reading_agent_golden.py --model <model>` runs each
-of the thirty-one findings alone against the real model, one API call each.
+of the thirty-nine findings alone against the real model, one API call each.
 `--only` runs just the fixture or the finding it names, and may be repeated.
 `--batch`, with `5a`, `5b` or `10`, hands one named batch of the large
 root's findings to one call. These are the batches a cap rests on:
@@ -339,11 +355,15 @@ root's findings to one call. These are the batches a cap rests on:
 `5b` holds `03`, `07`, `08`, `09` and `10`, joined through `03`, which
 names both files, and `10` holds all ten. Each is one the check-claims
 skill would send, and a size's batches together hold every finding
-once. `--batch-size`, with 2, 3, 5 or 10, hands that many of the large
+once. `--batch` also takes the three arms of the large unit's root:
+`first`, the unit with its four companions; `resend`, the three single
+claims sent with their trees; and `resend-large`, those three with the
+unit. `--batch-size`, with 2, 3, 5 or 10, hands that many of the large
 root's findings, the first in order, to one call, or of the small root's
-with `--root small`; no cap rests on it. `--stress` hands the eleven
-findings of the other fixtures to one call, each fixture's files under a
-prefix of their own. Those are from nine unrelated roots, which no
+with `--root small`, or of the large unit's with `--root trees`; no
+cap rests on it. `--stress` hands the eleven findings of the other
+fixtures to one call, each fixture's files under a prefix of their own.
+Those are from nine unrelated roots, which no
 reading batch is, so a stress run is recorded and never sets the cap.
 
 Each finding is judged by whether it comes back as it has to alone: one
@@ -446,7 +466,27 @@ python3 scripts/run_reading_agent_golden.py --saved <5a> --saved <5b> --alone <a
 ```
 
 Size 10, if 5 passes, is `--batch 10 --repeat 200`, graded against the
-same `<alone>`. The runs recorded below were made under
+same `<alone>`.
+
+The large unit's root has three arms in place of sizes, each a question
+judged on its own: whether a unit carrying trees can go in a first-pass
+batch (`first`, 300 calls), and whether findings re-sent with their trees
+can be batched (`resend`, 200 calls) and with a large unit among them
+(`resend-large`, 300 calls). Each is judged against all eight of the
+root's findings read alone 60 times, not only its own, since three
+findings' 180 readings alone could never be bounded within 1%. Each also
+has to pass one more count: the readings of the findings carrying trees,
+pooled, bounded at most 1% on their own, so companions read at the root
+can't hide what a reading at the trees does. No run of them has been
+made yet.
+
+```sh
+python3 scripts/run_reading_agent_golden.py --only large_unit_with_trees --repeat 60 --output-dir <alone>
+python3 scripts/run_reading_agent_golden.py --batch first --repeat 300 --output-dir <first>
+python3 scripts/run_reading_agent_golden.py --saved <first> --alone <alone>
+```
+
+The runs recorded below were made under
 [ADR 0021](../decisions/0021-a-reading-batch-is-only-as-large-as-a-golden-run-proves.md)'s
 earlier bar, and are evidence for nothing under this one, except the
 runs of sizes 5 and 10 that follow size 10's third measurement, and the

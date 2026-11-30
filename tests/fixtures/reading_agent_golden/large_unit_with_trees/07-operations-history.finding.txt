@@ -1,0 +1,7 @@
+[advisory] docs/operations.md:14 (temporal-words-phrase) A failed job used to be tried again at once, with no wait.
+
+Subjects: relay/retry.py
+Root: the working directory
+Trees, named from docs/operations.md:14:
+written 91410479b7109ae1618178fd720c6b03e95e9334 {root}/.claims/trees/91410479b7109ae1618178fd720c6b03e95e9334
+before 27894b6a375428433191fbe4f67921c81a2379eb {root}/.claims/trees/27894b6a375428433191fbe4f67921c81a2379eb
