@@ -73,6 +73,7 @@ from scripts.run_reading_agent_golden import (  # noqa: E402
     _short_of_the_bar,
     _summary,
     _system_prompt,
+    _trees,
     _realistic_batch,
     _stress_batch,
     _unit,
@@ -721,7 +722,7 @@ class StressBatchTest(unittest.TestCase):
         self.batch = _stress_batch(self.root)
 
     def test_it_is_every_unrelated_fixtures_findings(self) -> None:
-        self.assertEqual(len(self.batch), 10)
+        self.assertEqual(len(self.batch), 11)
         self.assertFalse({d.name for d in ROOTS.values()} & {f.name.split("/")[0] for f in self.batch})
 
     def test_a_pair_shares_a_subject_and_needs_opposite_verdicts(self) -> None:
@@ -940,10 +941,34 @@ class AloneTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             roots = [Path(tmp).resolve() / d.name for d in _fixture_dirs()]
             found = [f for d, root in zip(_fixture_dirs(), roots, strict=True) for f in _copied(d, root)]
-            self.assertEqual(len(found), 30)
+            self.assertEqual(len(found), 31)
             for finding in found:
                 for path in finding.must_read:
                     self.assertTrue((finding.repo / path).is_file(), path)
+
+
+class ExpiredMarkTest(unittest.TestCase):
+    """The fixture #319 measures: a finding whose checked mark, recorded
+    superseded, expired when the diff reverted what superseded it, sent
+    alone with the mark's kind and note as the skill's step 3 passes them."""
+
+    def setUp(self) -> None:
+        found = [f for d in _fixture_dirs() for f in _findings(d) if 'kind = "superseded"' in f.text]
+        self.assertEqual(len(found), 1)
+        self.finding = found[0]
+
+    def test_it_carries_the_marks_kind_and_note_and_no_trees(self) -> None:
+        self.assertRegex(self.finding.text, r'(?m)^note = ".+"$')
+        self.assertEqual(_trees(self.finding), [])
+
+    def test_its_claims_have_to_come_back_current_and_checked(self) -> None:
+        self.assertEqual(self.finding.expected.get("kinds", {}), {})
+        self.assertEqual(self.finding.expected.get("not_checked", []), [])
+
+    def test_nothing_in_its_root_says_the_unit_is_replaced(self) -> None:
+        for path in self.finding.repo.rglob("*"):
+            if path.is_file():
+                self.assertNotRegex(path.read_text(encoding="utf-8"), r"(?i)supersed|replace|amend", path)
 
 
 def _record(findings: list[Finding], *problems: tuple[int, str, str], **fields: Any) -> dict[str, Any]:
@@ -1574,8 +1599,8 @@ class MainTest(unittest.TestCase):
     def test_every_finding_alone_is_isolated_too(self) -> None:
         self._main()
         calls = self._calls()
-        self.assertEqual(len(calls), 30)
-        self.assertEqual(len({c["cwd"] for c in calls}), 30)
+        self.assertEqual(len(calls), 31)
+        self.assertEqual(len({c["cwd"] for c in calls}), 31)
         for call in calls:
             self.assertIn("--safe-mode", call["argv"])
             self.assertFalse(Path(call["cwd"]).resolve().is_relative_to(REPO_ROOT))
@@ -1678,7 +1703,7 @@ class MainTest(unittest.TestCase):
 
     def test_every_finding_alone_is_saved_to_a_file_of_its_own(self) -> None:
         self._main("--output-dir", str(self.out))
-        self.assertEqual(len(list(self.out.iterdir())), 30)
+        self.assertEqual(len(list(self.out.iterdir())), 31)
 
     def test_a_call_failing_for_a_finding_alone_is_reported_against_it(self) -> None:
         (self.bin / "reply.json").write_text(json.dumps({"exit": "usage limit"}), encoding="utf-8")
