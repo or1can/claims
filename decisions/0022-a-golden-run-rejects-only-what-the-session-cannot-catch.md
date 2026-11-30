@@ -141,8 +141,9 @@ any of them:
 - **The bar is this record's, with one part added:** in each arm, the
   readings of the findings carrying trees, pooled, have a bound of at
   most 1% on problems not caught, so `first`'s companions can't hide what
-  the unit does. 300 calls of `first` give the unit 300 readings, the
-  fewest whose bound with none observed is within 1%.
+  the unit does. 300 calls of `first` give the unit 300 readings: the
+  bound with none observed first falls within 1% at 299, rounded to 300,
+  as for #319's count above.
 - **Pins and failed calls as the Decision sets them**, and the arms in
   any order.
 - **What each result decides.** If `first` passes, a unit carrying trees

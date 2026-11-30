@@ -484,7 +484,9 @@ made yet.
 python3 scripts/run_reading_agent_golden.py --only large_unit_with_trees --repeat 60 --output-dir <alone>
 python3 scripts/run_reading_agent_golden.py --batch first --repeat 300 --output-dir <first>
 python3 scripts/run_reading_agent_golden.py --saved <first> --alone <alone>
-``` The runs recorded below were made under
+```
+
+The runs recorded below were made under
 [ADR 0021](../decisions/0021-a-reading-batch-is-only-as-large-as-a-golden-run-proves.md)'s
 earlier bar, and are evidence for nothing under this one, except the
 runs of sizes 5 and 10 that follow size 10's third measurement, and the
