@@ -320,7 +320,7 @@ apart from the rest; here it stays, so that one path at two trees meets
 in one call. A finding fails if it lists another's claim as its own, and
 the kind of every claim is judged.
 
-The last is a large root of ten findings that share subjects, and the
+A large root of ten findings that share subjects follows, and the
 kind of every claim in it is judged too. They name a stock ledger of 358
 lines, a planner of 213, or both, and the first two are a pair needing
 opposite verdicts. Four findings hold a false claim that depends on code
@@ -330,8 +330,20 @@ sets at 25, or a case size that is right. Two say that nothing uses
 something: that nothing calls a method, which is true, and that nothing
 reads a field, which another file does.
 
+The last root is one large unit whose readings need trees. It is a
+decision record's Status section of 22 claims about a job queue's
+retries, one paragraph for each of five amendments. Four of its claims
+are past ("Before this amendment, it was tried 3 times") and two are
+superseded by a later amendment, so the finding carries six sets of
+trees, as `claim-trees` names them, over six commits. Each of those six
+claims holds only in a tree, and the files it is settled by are listed
+as ones that have to be read. Two of the current claims are false. Four
+companion findings, three sections and one sentence on other pages, share
+the record's two modules and need no tree. Two are all true where the
+record holds a false claim about the same module.
+
 `python3 scripts/run_reading_agent_golden.py --model <model>` runs each
-of the thirty-one findings alone against the real model, one API call each.
+of the thirty-six findings alone against the real model, one API call each.
 `--only` runs just the fixture or the finding it names, and may be repeated.
 `--batch`, with `5a`, `5b` or `10`, hands one named batch of the large
 root's findings to one call. These are the batches a cap rests on:
@@ -341,9 +353,9 @@ names both files, and `10` holds all ten. Each is one the check-claims
 skill would send, and a size's batches together hold every finding
 once. `--batch-size`, with 2, 3, 5 or 10, hands that many of the large
 root's findings, the first in order, to one call, or of the small root's
-with `--root small`; no cap rests on it. `--stress` hands the eleven
-findings of the other fixtures to one call, each fixture's files under a
-prefix of their own. Those are from nine unrelated roots, which no
+with `--root small`, or of the large unit's with `--root trees`; no
+cap rests on it. `--stress` hands the eleven findings of the other
+fixtures to one call, each fixture's files under a prefix of their own. Those are from nine unrelated roots, which no
 reading batch is, so a stress run is recorded and never sets the cap.
 
 Each finding is judged by whether it comes back as it has to alone: one

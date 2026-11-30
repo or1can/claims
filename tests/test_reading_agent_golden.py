@@ -85,6 +85,7 @@ from scripts.run_reading_agent_golden import (  # noqa: E402
 
 SMALL = ROOTS["small"]
 LARGE = ROOTS["large"]
+UNIT = ROOTS["trees"]
 
 
 def _finding(path: str = "docs/design.md", line: int = 1, mode: str = "stale-claims") -> Finding:
@@ -936,12 +937,64 @@ class LargeRootTest(unittest.TestCase):
             self.assertEqual(absent, {True, False}, size)
 
 
+class LargeUnitRootTest(unittest.TestCase):
+    """The root #298 measures a large unit on: one unit of many claims,
+    some read at the trees it carries, beside companions sharing its subjects."""
+
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.batch = _realistic_batch(Path(tmp.name).resolve(), 5, UNIT)
+        self.unit, *self.companions = self.batch
+
+    def test_the_unit_holds_twenty_to_twenty_five_claims_each_named_by_one_fragment(self) -> None:
+        kinds = self.unit.expected["kinds"]
+        self.assertGreaterEqual(len(kinds), 20)
+        self.assertLessEqual(len(kinds), 25)
+        for fragment in kinds:
+            self.assertEqual(_unit(self.unit).count(fragment), 1, fragment)
+
+    def test_each_claim_read_at_a_tree_has_its_own_and_none_holds_at_the_root(self) -> None:
+        unit = self.unit
+        old = {x: kind for x, kind in unit.expected["kinds"].items() if kind in ("past", "superseded")}
+        self.assertGreaterEqual(len(old), 4)
+        self.assertEqual(len(re.findall(r"^Trees, named from ", unit.text, re.M)), len(old))
+        self.assertEqual(set(unit.expected["reads"]), {unit.expected["settled_by"][x].partition(":")[0] for x in old})
+        befores = {commit for role, commit in _trees(unit) if role == "before"}
+        for fragment in old:
+            path, _, lines = unit.expected["settled_by"][fragment].partition(":")
+            commit, _, shared = path.removeprefix(".claims/trees/").partition("/")
+            self.assertIn(commit, befores, fragment)
+            first, _, last = lines.partition("-")
+            at_tree = (unit.repo / path).read_text(encoding="utf-8").splitlines()[int(first) - 1 : int(last)]
+            self.assertNotIn("\n".join(at_tree), (unit.repo / shared).read_text(encoding="utf-8"), fragment)
+
+    def test_each_companion_shares_a_subject_with_the_unit_and_needs_no_tree(self) -> None:
+        self.assertGreaterEqual(len(self.companions), 4)
+        for companion in self.companions:
+            self.assertTrue(set(companion.subjects) & set(self.unit.subjects), companion.name)
+            self.assertEqual(_trees(companion), [], companion.name)
+            self.assertEqual(set(companion.expected["kinds"].values()), {"current"}, companion.name)
+        self.assertTrue(_opposite_verdicts(self.batch))
+
+    def test_a_claim_of_the_unit_in_a_companions_report_is_rejecting_and_the_reverse(self) -> None:
+        for into, leaked in [(c, "A job is now tried 6 times in all.") for c in self.companions] + [
+            (self.unit, "No wait is longer than 10 minutes.")
+        ]:
+            report = _passing_report(into)
+            report["claims"].append({"claim": leaked, "verdict": "true", "kind": "current", "evidence": "x:1"})
+            self.assertEqual(_classes(_judge(report, into)), [("unit-other", REJECTING)], into.name)
+
+    def test_reports_with_every_verdict_kind_and_read_they_need_have_no_problem_batched(self) -> None:
+        self.assertEqual(_judge_batch([_passing_report(f) for f in self.batch], self.batch), [])
+
+
 class AloneTest(unittest.TestCase):
     def test_every_fixtures_every_finding_is_run_alone(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             roots = [Path(tmp).resolve() / d.name for d in _fixture_dirs()]
             found = [f for d, root in zip(_fixture_dirs(), roots, strict=True) for f in _copied(d, root)]
-            self.assertEqual(len(found), 31)
+            self.assertEqual(len(found), 36)
             for finding in found:
                 for path in finding.must_read:
                     self.assertTrue((finding.repo / path).is_file(), path)
@@ -1599,8 +1652,8 @@ class MainTest(unittest.TestCase):
     def test_every_finding_alone_is_isolated_too(self) -> None:
         self._main()
         calls = self._calls()
-        self.assertEqual(len(calls), 31)
-        self.assertEqual(len({c["cwd"] for c in calls}), 31)
+        self.assertEqual(len(calls), 36)
+        self.assertEqual(len({c["cwd"] for c in calls}), 36)
         for call in calls:
             self.assertIn("--safe-mode", call["argv"])
             self.assertFalse(Path(call["cwd"]).resolve().is_relative_to(REPO_ROOT))
@@ -1703,7 +1756,7 @@ class MainTest(unittest.TestCase):
 
     def test_every_finding_alone_is_saved_to_a_file_of_its_own(self) -> None:
         self._main("--output-dir", str(self.out))
-        self.assertEqual(len(list(self.out.iterdir())), 31)
+        self.assertEqual(len(list(self.out.iterdir())), 36)
 
     def test_a_call_failing_for_a_finding_alone_is_reported_against_it(self) -> None:
         (self.bin / "reply.json").write_text(json.dumps({"exit": "usage limit"}), encoding="utf-8")

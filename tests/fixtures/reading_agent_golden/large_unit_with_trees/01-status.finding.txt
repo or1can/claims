@@ -1,0 +1,22 @@
+[advisory] decisions/0001-a-failed-job-is-retried.md:3 (stale-claims) 'Status' names code 17% changed since last touched — relay/retry.py 1 commit (17% of its history)
+
+Subjects: relay/retry.py, relay/queue.py
+Root: the working directory
+Trees, named from decisions/0001-a-failed-job-is-retried.md:6:
+written 2ae6a11b6af910d4f8d1544a4e9d61b188464008 {root}/.claims/trees/2ae6a11b6af910d4f8d1544a4e9d61b188464008
+before 91410479b7109ae1618178fd720c6b03e95e9334 {root}/.claims/trees/91410479b7109ae1618178fd720c6b03e95e9334
+Trees, named from decisions/0001-a-failed-job-is-retried.md:10:
+written c04b5466ccdc48e129569cf08e9b637b3e73233c {root}/.claims/trees/c04b5466ccdc48e129569cf08e9b637b3e73233c
+before 2ae6a11b6af910d4f8d1544a4e9d61b188464008 {root}/.claims/trees/2ae6a11b6af910d4f8d1544a4e9d61b188464008
+Trees, named from decisions/0001-a-failed-job-is-retried.md:15:
+written 572470d527f60ecee41458e608ed8f677209868c {root}/.claims/trees/572470d527f60ecee41458e608ed8f677209868c
+before c04b5466ccdc48e129569cf08e9b637b3e73233c {root}/.claims/trees/c04b5466ccdc48e129569cf08e9b637b3e73233c
+Trees, named from decisions/0001-a-failed-job-is-retried.md:18:
+superseded edc92edc9b3d4dacda4400a3ee475ef918381f8c
+before 572470d527f60ecee41458e608ed8f677209868c {root}/.claims/trees/572470d527f60ecee41458e608ed8f677209868c
+Trees, named from decisions/0001-a-failed-job-is-retried.md:22:
+superseded f222c49c45f7d339f57aef6abeddd525c2b93af1
+before edc92edc9b3d4dacda4400a3ee475ef918381f8c {root}/.claims/trees/edc92edc9b3d4dacda4400a3ee475ef918381f8c
+Trees, named from decisions/0001-a-failed-job-is-retried.md:23:
+written f222c49c45f7d339f57aef6abeddd525c2b93af1 {root}/.claims/trees/f222c49c45f7d339f57aef6abeddd525c2b93af1
+before edc92edc9b3d4dacda4400a3ee475ef918381f8c {root}/.claims/trees/edc92edc9b3d4dacda4400a3ee475ef918381f8c

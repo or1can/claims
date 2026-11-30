@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Golden-fixture harness for the reading-agent subagent (#259, #281, #287, #293, #296, #304, #308).
+"""Golden-fixture harness for the reading-agent subagent (#259, #281, #287, #293, #296, #298, #304, #308).
 
 Run by hand, like `scripts/run_judgment_agent_golden.py`: each run is a
 live `claude -p` call, which costs a real API call and is not guaranteed
@@ -20,7 +20,7 @@ deterministic across model versions, so this is not collected by
 `unittest discover`.
 
     python3 scripts/run_reading_agent_golden.py [--model sonnet|haiku|...]
-        [--batch 5a|5b|10 | --batch-size 2|3|5|10 [--root large|small] | --stress |
+        [--batch 5a|5b|10 | --batch-size 2|3|5|10 [--root large|small|trees] | --stress |
         --only NAME ... | --saved DIR ...] [--repeat N] [--output-dir DIR]
         [--alone DIR ...]
 
@@ -97,7 +97,11 @@ many findings of one root in one call, the large root, or with `--root
 small` `shared_subject_batch`, and no cap rests on either. One thing
 differs in the small root: its third finding carries trees, where the
 skill re-sends a finding with trees apart from the rest, so that the same
-path at two trees meets in one call. `--stress` runs
+path at two trees meets in one call. `--root trees` draws from
+`large_unit_with_trees`, #298's root: one `stale-claims` unit of 22
+claims, six of them past or superseded and re-sent with the trees
+`claim-trees` names for them, then four findings that share its subjects
+and need no tree. No cap rests on it yet. `--stress` runs
 every other fixture's findings in one call, each fixture's `repo/` copied
 under its own prefix, `f01/` and on, in one root, and the paths each
 finding names moved with it. Those fixtures are unrelated, which no
@@ -177,6 +181,7 @@ FIXTURES_DIR = REPO_ROOT / "tests" / "fixtures" / "reading_agent_golden"
 ROOTS = {
     "large": FIXTURES_DIR / "shared_subject_large",
     "small": FIXTURES_DIR / "shared_subject_batch",
+    "trees": FIXTURES_DIR / "large_unit_with_trees",
 }
 # The effort every call runs at, whatever its user's is.
 EFFORT = "medium"

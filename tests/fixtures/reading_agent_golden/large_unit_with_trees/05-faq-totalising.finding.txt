@@ -1,0 +1,4 @@
+[advisory] docs/faq.md:3 (claim-words-totalising) Every failed job is tried 6 times before it is given up on.
+
+Subjects: relay/retry.py
+Root: the working directory

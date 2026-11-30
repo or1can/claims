@@ -1,0 +1,4 @@
+[advisory] docs/backoff.md:3 (stale-claims) 'Backoff' names code 17% changed since last touched — relay/retry.py 1 commit (17% of its history)
+
+Subjects: relay/retry.py
+Root: the working directory

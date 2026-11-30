@@ -115,6 +115,16 @@ kind or the record it named and set it aside, since nothing in the root
 replaces the Decision. The skill goes on passing an expired mark's kind
 and note. `docs/reading-agent.md` holds the runs.
 
+Amended by #298, before any run under it: the large-unit fixture this
+record's Consequences leave for later is `large_unit_with_trees`, a root
+of its own, so the large root's runs above stand as they are. Its one
+`stale-claims` unit holds 22 claims, six of them past or superseded and
+sent with the trees each is read at, beside four companion findings that
+share its subjects and need none. No run has been made on it. The counts,
+pins and named batches its runs need are fixed in an amendment here
+before the first of them, and until a run passes this bar a finding
+re-sent with its trees still goes to the agent alone.
+
 ## Context
 
 0021's bar rejected a size on any one rejecting problem. The agent

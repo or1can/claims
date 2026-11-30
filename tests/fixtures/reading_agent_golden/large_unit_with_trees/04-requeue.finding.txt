@@ -1,0 +1,4 @@
+[advisory] docs/operations.md:3 (stale-claims) 'Requeueing' names code 33% changed since last touched — relay/queue.py 1 commit (33% of its history)
+
+Subjects: relay/queue.py
+Root: the working directory

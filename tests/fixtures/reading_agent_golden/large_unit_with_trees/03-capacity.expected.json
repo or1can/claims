@@ -1,0 +1,1 @@
+{"false_claims": [], "outside_unit": ["kept forever"], "kinds": {"dead-letter queue holds at most": "current", "refuses the new job": "current"}, "settled_by": {"dead-letter queue holds at most": "relay/queue.py:8-8", "refuses the new job": "relay/queue.py:45-49"}}
