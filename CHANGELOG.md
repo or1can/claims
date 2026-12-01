@@ -11,12 +11,16 @@ reached you, not just that one was pushed upstream.
 
 ## [Unreleased]
 
-## [0.38.5] - 2026-11-30
+## [0.38.5] - 2026-12-01
 
 - Fixed: `check-reading` flags, as `cited`, a `true` claim read at one of
   the finding's trees whose evidence cites no file in that tree. Before,
   a claim could rest wholly on other trees' files, such as the commits
   either side, and be marked as read at a tree nobody opened.
+- Changed: the check-claims skill re-sends the findings that need trees
+  in reading batches of up to four, no more than one of them a unit of
+  more than one claim, rather than one call per finding, as #298's
+  golden runs passed. Fewer calls after a first pass with past claims.
 
 ## [0.38.4] - 2026-11-30
 

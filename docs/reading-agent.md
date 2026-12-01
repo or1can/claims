@@ -64,10 +64,13 @@ The session checks that each reading batch's output holds exactly one
 report per finding it sent, matched by the finding's `file:line` and
 mode. It ignores a report naming a finding it didn't send, re-sends
 alone each finding with no report or two, and marks nothing from that
-reading batch until each has one. A finding that needs a tree is
-re-sent alone, with its trees, even when other findings that need trees
-share its subjects: no golden run has batched a reading that needs
-trees, so the size it proves for one is one.
+reading batch until each has one. The findings that need a tree are
+re-sent with their trees, joined by shared subjects as before, at most
+four to a reading batch and no more than one of them a unit of more
+than one claim: the size the [golden runs](#the-runs) of re-sends with
+trees passed at. A finding that needs no tree is never re-sent beside
+them, since a unit read at its trees failed beside findings read at the
+root.
 
 ## What it reads
 
@@ -486,8 +489,8 @@ root's findings read alone 60 times, not only its own, since three
 findings' 180 readings alone could never be bounded within 1%. Each also
 has to pass one more count: the readings of the findings carrying trees,
 pooled, bounded at most 1% on their own, so companions read at the root
-can't hide what a reading at the trees does. No run of them has been
-made yet.
+can't hide what a reading at the trees does. Their runs are recorded
+[below](#the-runs).
 
 ```sh
 python3 scripts/run_reading_agent_golden.py --only large_unit_with_trees --repeat 60 --output-dir <alone>
@@ -866,6 +869,49 @@ failed runs of 600: 0 rejecting, 8 caught, 57 counted
 claims listed per finding: 1.80
 not caught per finding read: batched 0.0000, bound 0.0050; limit 0.01
 ```
+
+The large unit's three arms and its eight findings alone were run under
+the bar as ADR 0022's #298 amendments fix it, from 30 November to
+1 December 2026, on `claude-sonnet-5-5`, Claude Code 2.1.311 and medium
+effort, with auto-update off, and all 1,286 calls saved the same
+contract. No call failed. Each finding read alone has 60 readings, in
+486 runs, and two of `resend-large`'s calls returned no report. Each
+arm was run in chunks of 20, `python3 scripts/run_reading_agent_golden.py
+--batch <arm> --repeat 20 --output-dir <chunk>`, and captured from
+`--saved <chunk> ... --alone <finding> ...` per arm:
+
+```
+first: failed runs of 300: 8 rejecting, 34 caught, 8 counted
+not caught per finding read: batched 0.0054, bound 0.0088; alone 0.0042, bound 0.0083; limit 0.01
+findings carrying trees: batched 0.0281, bound 0.0456; limit 0.01
+doesn't pass the bar: the bound 0.0456 on problems not caught in findings carrying trees, batched, is over 0.01
+
+resend: failed runs of 200: 1 rejecting, 3 caught, 2 counted
+not caught per finding read: batched 0.0017, bound 0.0050; alone 0.0042, bound 0.0083; limit 0.01
+findings carrying trees: batched 0.0017, bound 0.0050; limit 0.01
+passes the bar
+
+resend-large: failed runs of 300: 5 rejecting, 34 caught, 7 counted
+not caught per finding read: batched 0.0042, bound 0.0076; alone 0.0042, bound 0.0083; limit 0.01
+findings carrying trees: batched 0.0042, bound 0.0076; limit 0.01
+passes the bar
+```
+
+`first` fails and the two re-send arms pass, so a unit read at its trees
+is never batched with findings read at the root, and findings re-sent
+with their trees are batched up to four, one large unit among them.
+Almost every reading not caught is the unit's: 8 of its 300 readings
+in `first`, 4 of 298 in `resend-large` and 2 of 60 alone, against 2 of
+the other seven findings' 3,114 readings, both `07`'s. Five of `first`'s
+8 are a tree file missing from `read`, or in it only in part, and three
+misjudge a claim's kind, such as calling the first amendment's current
+claims past. Since 0.38.5, `check-reading` catches two of the eight, two
+claims read at a tree whose evidence cites only the trees beside it,
+and regraded with it `first`
+still fails, at a bound of 0.0351, and the re-send arms still pass. The
+unit misreads about as often alone as in either batch, and
+`resend-large` passes on the readings of the three single claims pooled
+with it, so neither arm says much about the unit itself.
 
 Those runs never passed an expired mark's kind and note, so whether that
 context leads the agent to call a now-current claim superseded was

@@ -274,16 +274,16 @@ step's detail follows it.
    the root of one commit's copy, for a claim comparing a state the tree
    names to another.
 
-   Hand the agent that finding again with those trees, and the
-   `tree_line` each was named from, alone: one call per finding, even
-   when several that need trees share subjects. No golden run has
-   batched a reading that needs trees, and a reading batch is only as
-   large as a golden run proves (ADR 0021), so the proven size here is
-   one. A finding with several trees, sent in a batch, has been seen to
-   come back with none of them opened, and `check-reading` doesn't hold
-   `read` to trees, so that can reach a mark. A golden run that batches
-   readings needing trees and passes ADR 0022's bar would lift this.
-   Every other finding's verdicts from the first pass stand.
+   Hand the agent those findings again with their trees, and the
+   `tree_line` each was named from, in reading batches as step 2 joins
+   them, but at most **four findings**, and no more than one of them a
+   unit of more than one claim. That is the size ADR 0022's golden runs
+   of re-sends with trees passed at, #298's amendment records them, and
+   a reading batch is only as large as a golden run proves (ADR 0021).
+   Re-send only the findings that need trees: the same runs failed a
+   unit read at its trees beside findings read at the root, so never
+   add one that doesn't to fill the batch. Every other finding's
+   verdicts from the first pass stand.
 
 6. **Read the evidence.** Read each object's evidence, the kind
    evidence included: a claim read at an old tree on weak evidence is
