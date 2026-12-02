@@ -65,6 +65,17 @@ way it always did — GitHub's auto-close keywords fire on any commit that
 lands on the default branch, whether by a direct push or a PR merge, so
 nothing about the trailer convention itself changes.
 
+Before the ticket closes, tick each acceptance criterion the change
+meets, making its `- [ ]` a `- [x]` where the criteria are listed: in
+the body (`gh issue edit <n> --body-file <file>`), or in a comment, such
+as a triage brief (`gh api --method PATCH
+repos/<owner>/<repo>/issues/comments/<id> -F body=@<file>`). Leave a
+criterion that isn't met unticked and say why in a comment on the issue:
+deferred to another issue (name it), settled otherwise (say how), or
+dropped (say who decided). A closed ticket with an empty box and no
+comment says nothing about whether the criterion was checked. A ticket
+split across several pull requests is ticked as each lands.
+
 ## Pre-publish history
 
 Tickets 01–37 (the tool's original build-out) live as closed Markdown files under `.scratch/claims-consolidation/issues/` — a frozen historical record from before this repo moved to GitHub, not a tracker to keep writing to. New work uses GitHub issues per the conventions above.

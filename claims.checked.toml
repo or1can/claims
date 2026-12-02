@@ -161,6 +161,26 @@ subjects = { "decisions/0008-a-command-names-its-own-environment.md" = "44a8e0ed
 [[mark]]
 file = "AGENTS.md"
 mode = "stale-claims"
+unit = "cdb56ba0afdce587"
+copies = 1
+note = "read issue-tracker.md in full: issues live as GitHub issues, handled with gh; current and true"
+by = "claims:reading-agent (sonnet)"
+approved_by = "Kevin Rogers"
+subjects = { "agents/issue-tracker.md" = "dcbde3856098a977" }
+
+[[mark]]
+file = "AGENTS.md"
+mode = "stale-claims"
+unit = "eb1c3ca0b2057077"
+copies = 1
+note = "the agent read issue-tracker.md and claims.toml in full and listed the tree: frozen, tickets 01-37 present, docs/checks/ pages, exactly four sections excluding .scratch/* for the reasons given, and no judgment-agent section; Claude Code opened spec.md:126, the check inventory, beside tool-survey.md and map.md; current and true"
+by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
+approved_by = "Kevin Rogers"
+subjects = { "agents/issue-tracker.md" = "dcbde3856098a977" }
+
+[[mark]]
+file = "AGENTS.md"
+mode = "stale-claims"
 unit = "f22baeb2d42ae875"
 copies = 1
 note = "CONTEXT.md is the root glossary, ADRs are in decisions/, agents/domain.md:11 says to proceed silently, and ADR 0004 keeps docs/ user-facing so the skill's docs/adr/ default is wrong here"
