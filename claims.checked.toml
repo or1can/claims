@@ -100,11 +100,10 @@ file = "AGENTS.md"
 mode = "stale-claims"
 unit = "138cc67997c9136e"
 copies = 1
-note = "ci.yml's and dco.yml's job names and triggers, the Claims job's pending-marks step, CONTRIBUTING.md's DCO section, the skill's marking rule and checked-marks.md's fold-approvals steps hold; not checked: the ruleset, required checks and reviewer count, GitHub settings"
-by = "claims:reading-agent (sonnet), batched"
+note = "current: all true. The agent read ci.yml, dco.yml, CONTRIBUTING.md, docs/checked-marks.md, ADR 0017, claims/fold.py, checked.py's approve_marks and cli.py's list_pending and main. The session read SKILL.md 236-300 (the check-reading and evidence steps) and checked.py:834-858. It settled the ruleset claims from `gh api repos/or1can/claims/rulesets/23530440`: current_user_can_bypass never on refs/heads/main; Typecheck, Test, Claims and Signed-off-by required with strict_required_status_checks_policy true; required_approving_review_count 0."
+by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
 approved_by = "Kevin Rogers"
-extent = "partial"
-subjects = { ".github/workflows/ci.yml" = "9a3f40dc08547d3e", ".github/workflows/dco.yml" = "8ed66fb756a4ce0a", "decisions/0017-an-approval-is-folded-into-the-commit-that-wrote-the-mark.md" = "332bd81bad39be19", "docs/checked-marks.md" = "976d132e765cbdfe" }
+subjects = { ".github/workflows/ci.yml" = "f3898d077aab2d55", ".github/workflows/dco.yml" = "8ed66fb756a4ce0a", "decisions/0017-an-approval-is-folded-into-the-commit-that-wrote-the-mark.md" = "332bd81bad39be19", "docs/checked-marks.md" = "976d132e765cbdfe" }
 
 [[mark]]
 file = "AGENTS.md"
@@ -153,10 +152,10 @@ file = "AGENTS.md"
 mode = "stale-claims"
 unit = "c4e83690fc1a828d"
 copies = 1
-note = "the agent read pyproject.toml, uv.lock and ADR 0008: the dev-group pyright pin and its lock hold; Claude Code read pyright-python's _utils.py, where the new-version warning is a print to stdout skipped under PYRIGHT_PYTHON_IGNORE_WARNINGS, ran the verify block (0 errors, 0 warnings, 0 informations), and ran uv run with a mismatched VIRTUAL_ENV, which warned, and with -q, which didn't; current and true"
+note = "current: all true. pyproject.toml's dev group and uv.lock both pin pyright 1.1.414. The session opened .venv/.../pyright/_utils.py:36-44,112-126: the \"new pyright version available\" WARNING is a print() to stdout, and PYRIGHT_PYTHON_IGNORE_WARNINGS makes _should_warn_version return False. ADR 0008:31-34 records -q for uv's VIRTUAL_ENV warning. The agent read AGENTS.md 100-139, which covers the section."
 by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
 approved_by = "Kevin Rogers"
-subjects = { "decisions/0008-a-command-names-its-own-environment.md" = "44a8e0ed95bc0e7e", "pyproject.toml" = "460d03c2e5e33248", "uv.lock" = "a930dcbe0afc3872" }
+subjects = { "decisions/0008-a-command-names-its-own-environment.md" = "44a8e0ed95bc0e7e", "pyproject.toml" = "460d03c2e5e33248", "uv.lock" = "c1653a8cf04d28b6" }
 
 [[mark]]
 file = "AGENTS.md"
@@ -2804,9 +2803,10 @@ file = "docs/checks/stale-claims.md"
 mode = "stale-claims"
 unit = "8652909ce0f49280"
 copies = 1
-note = "Re-read: .github/workflows/ci.yml is only the example path a subject resolves to, and still exists; #245's added CI step doesn't change how sections or subjects are read."
-by = "Claude (agent)"
-subjects = { ".github/workflows/ci.yml" = "9a3f40dc08547d3e", "claims/config.py" = "8061ce4e20a17e51", "docs/configuring.md#append-only-files" = "7b641ca9032d95d6", "docs/configuring.md#navigation-pages" = "d761e008a5c92152" }
+note = "current: all true against stale_claims.py in full and the config, paths, markdown, git, lines and check_links modules. A section with an uncommitted line is skipped, which matches \"scores zero\". The session opened check-config-defaults.md:60-62, restatement.md:118-120 and claim-words.md:90: \"runs no command\" means no command taken from prose, and stale-claims calls only git, read-only."
+by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
+approved_by = "Kevin Rogers"
+subjects = { ".github/workflows/ci.yml" = "f3898d077aab2d55", "docs/configuring.md#append-only-files" = "f9d9759025fd585f", "docs/configuring.md#navigation-pages" = "d761e008a5c92152" }
 
 [[mark]]
 file = "docs/checks/stale-claims.md"
@@ -3073,10 +3073,10 @@ file = "docs/installation.md"
 mode = "claim-words-about-elsewhere"
 unit = "22469f6668f40d33"
 copies = 1
-note = "read the sentence and its YAML, cli.py, pyproject.toml and uv.lock: claims.cli runs as a module with no runtime dependency, so a checkout on PYTHONPATH runs it with no uv; current and true"
-by = "claims:reading-agent (sonnet)"
+note = "current: true. pyproject.toml declares no runtime dependencies and uv.lock holds only the pyright dev group, so `PYTHONPATH=<checkout> python3 -m claims.cli` runs without uv; ci.yml:89 runs that invocation. The agent read lines 230-341, which hold the sentence, and the session opened 280-300 to confirm it."
+by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
 approved_by = "Kevin Rogers"
-subjects = { "uv.lock" = "a930dcbe0afc3872" }
+subjects = { "uv.lock" = "c1653a8cf04d28b6" }
 
 [[mark]]
 file = "docs/installation.md"
@@ -3103,10 +3103,10 @@ file = "docs/installation.md"
 mode = "stale-claims"
 unit = "12f337ae2821f577"
 copies = 1
-note = "the agent read the section against cli.py, gate.py, pre_commit.py, pyproject.toml and the manifest test: script, defaults, summary line, exit codes and hook-versus-CLI switches hold; Claude Code opened runner.py's format_findings, judgment_agent.py's docstring and gate=False, and SKILL.md's judgment-agent and config-review sections, and ran uvx --from git+https://github.com/or1can/claims@v0.38.6 claims --help, which printed its usage; current and true"
+note = "current: all true against claims/cli.py, runner.py, gate.py and config.py, SKILL.md's config-review section and the judgment-agent page. The session ran `uvx -q --from git+https://github.com/or1can/claims@v0.38.7 claims --help` from /tmp, which printed the claims usage, and opened ci.yml:86-89 for the PYTHONPATH claim. Partial reads of config.py (35-89) and SKILL.md (475-524) cover every cited line."
 by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
 approved_by = "Kevin Rogers"
-subjects = { "docs/checks/judgment-agent.md" = "0a229b2658be12de", "uv.lock" = "a930dcbe0afc3872" }
+subjects = { "docs/checks/judgment-agent.md" = "0a229b2658be12de", "uv.lock" = "c1653a8cf04d28b6" }
 
 [[mark]]
 file = "docs/installation.md"
