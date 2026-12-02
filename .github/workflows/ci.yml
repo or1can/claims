@@ -20,7 +20,7 @@ jobs:
       # Exact-match check: AGENTS.md's Typechecking section pins this
       # output, and PYRIGHT_PYTHON_IGNORE_WARNINGS=1 stops pyright-python's
       # own "newer pyright on PyPI" nag from breaking that match the moment
-      # PyPI ships a release past claims.toml's pin.
+      # PyPI ships a release past pyproject.toml's pin.
       - name: pyright reports 0 errors, 0 warnings, 0 informations
         env:
           PYRIGHT_PYTHON_IGNORE_WARNINGS: "1"

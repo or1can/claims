@@ -100,10 +100,10 @@ file = "AGENTS.md"
 mode = "stale-claims"
 unit = "138cc67997c9136e"
 copies = 1
-note = "current: all true. The agent read ci.yml, dco.yml, CONTRIBUTING.md's DCO section, docs/checked-marks.md, ADR 0017, claims/fold.py and checked.py's approve_marks. The session read SKILL.md 455-470 (the rest of \"Marking a finding as checked\") and cli.py:418-430 and 241-280 (pending-marks exits 1 while any mark is pending). It settled the ruleset claims from `gh api repos/or1can/claims/rulesets/23530440`: the ruleset targets refs/heads/main with current_user_can_bypass never; required checks are Typecheck, Test, Claims and Signed-off-by, with strict_required_status_checks_policy true; and the pull_request rule's required_approving_review_count is 0."
+note = "current: all true. The agent read ci.yml, dco.yml, CONTRIBUTING.md, docs/checked-marks.md, ADR 0017, claims/fold.py, checked.py's approve_marks and cli.py's list_pending and main. The session read SKILL.md 236-300 (the check-reading and evidence steps) and checked.py:834-858. It settled the ruleset claims from `gh api repos/or1can/claims/rulesets/23530440`: current_user_can_bypass never on refs/heads/main; Typecheck, Test, Claims and Signed-off-by required with strict_required_status_checks_policy true; required_approving_review_count 0."
 by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
 approved_by = "Kevin Rogers"
-subjects = { ".github/workflows/ci.yml" = "39d5e9aaf3eb5fc3", ".github/workflows/dco.yml" = "8ed66fb756a4ce0a", "decisions/0017-an-approval-is-folded-into-the-commit-that-wrote-the-mark.md" = "332bd81bad39be19", "docs/checked-marks.md" = "976d132e765cbdfe" }
+subjects = { ".github/workflows/ci.yml" = "f3898d077aab2d55", ".github/workflows/dco.yml" = "8ed66fb756a4ce0a", "decisions/0017-an-approval-is-folded-into-the-commit-that-wrote-the-mark.md" = "332bd81bad39be19", "docs/checked-marks.md" = "976d132e765cbdfe" }
 
 [[mark]]
 file = "AGENTS.md"
@@ -2803,10 +2803,10 @@ file = "docs/checks/stale-claims.md"
 mode = "stale-claims"
 unit = "8652909ce0f49280"
 copies = 1
-note = "current: all true against stale_claims.py in full and the config, paths, markdown, git, lines and check_links modules it uses. The session opened stale_claims.py:34-43 and 486-494: a section with an uncommitted line is skipped, which matches the page's \"scores zero\". It also opened check-env-vars.md:54-55 and claim-words.md:90, which use \"runs no command\" to mean no command taken from prose; stale-claims calls only git, read-only, so the claim holds in that sense."
+note = "current: all true against stale_claims.py in full and the config, paths, markdown, git, lines and check_links modules. A section with an uncommitted line is skipped, which matches \"scores zero\". The session opened check-config-defaults.md:60-62, restatement.md:118-120 and claim-words.md:90: \"runs no command\" means no command taken from prose, and stale-claims calls only git, read-only."
 by = "claims:reading-agent (sonnet), with Claude Code (claude-opus-5-5)"
 approved_by = "Kevin Rogers"
-subjects = { ".github/workflows/ci.yml" = "39d5e9aaf3eb5fc3", "docs/configuring.md#append-only-files" = "f9d9759025fd585f", "docs/configuring.md#navigation-pages" = "d761e008a5c92152" }
+subjects = { ".github/workflows/ci.yml" = "f3898d077aab2d55", "docs/configuring.md#append-only-files" = "f9d9759025fd585f", "docs/configuring.md#navigation-pages" = "d761e008a5c92152" }
 
 [[mark]]
 file = "docs/checks/stale-claims.md"
