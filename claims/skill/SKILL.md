@@ -307,7 +307,10 @@ step's detail follows it.
      read at one of the finding's trees that cites no file in it, such as
      only the trees either side;
    - **`no-file`, a claim whose evidence names no file:** a bare file
-     name, such as `store.py` for `src/store.py` <!-- example -->, names none;
+     name, such as `store.py` for `src/store.py` <!-- example -->, names none,
+     except in a claim read at a tree, where it names the one file of
+     that name there; one several files there share is flagged by name,
+     for its path from the root;
    - **`no-claims`, an object listing no claims:** nothing in its unit
      was read, so re-send the finding alone, as for `matching`;
    - **`not-checked`, a claim the agent reports `not checked`,** with

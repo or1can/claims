@@ -680,7 +680,7 @@ def _unread(batch: list[Finding], opened: dict[str, set[int]], reports: Any) -> 
     return problems
 
 
-def _cited(evidence: str, tree: str, finding: Finding) -> tuple[list[tuple[list[str], set[int]]], list[str]]:
+def _cited(evidence: str, tree: str, finding: Finding) -> tuple[list[tuple[list[str], set[int]]], list[str], list[str]]:
     """What `evidence` cites, at `finding`'s trees, as `claims.reading.cited` reads it."""
 
     return cited(evidence, tree, finding.repo, _trees(finding))
@@ -708,7 +708,7 @@ def _unopened(report: dict[str, Any], finding: Finding, opened: dict[str, set[in
             continue
         if _caught_citing(report, claim, finding):
             continue
-        cited, _ = _cited(str(claim["evidence"]), str(claim.get("tree", "")), finding)
+        cited, *_ = _cited(str(claim["evidence"]), str(claim.get("tree", "")), finding)
         read = [(set[int]().union(*(opened[p] for p in paths if p in opened)), lines) for paths, lines in cited]
         read = [(have, lines) for have, lines in read if have]
         if cited and not read:

@@ -315,6 +315,55 @@ class CheckReadingTests(unittest.TestCase):
         both = _claim(evidence=f".claims/trees/{COMMIT}/src/cache.py:3; .claims/trees/{other}/src/cache.py:3", tree=f"before {COMMIT}", kind="past")
         self.assertEqual(self._types([_report(claims=[both], read=read)]), [])
 
+    def test_a_bare_name_at_a_claims_tree_names_the_one_file_there_of_that_name(self) -> None:
+        # #327: #298's run 11 rested a claim at a tree on `retry.py`, only
+        # grepped, beside a file of that tree it did read.
+        copy = self._tree_copy("old\nold\nold\n")
+        retry = self.root / ".claims" / "trees" / COMMIT / "relay" / "retry.py"
+        retry.parent.mkdir()
+        retry.write_text("MAX_ATTEMPTS = 5\n", encoding="utf-8")
+        claims = [_claim(evidence=f"{copy} (read); retry.py MAX_ATTEMPTS=5 seen only by Grep at line 1", tree=f"before {COMMIT[:7]}", kind="past")]
+        read = ["docs/guide.md", "src/cache.py", copy]
+        code, flagged = self._check([_report(claims=claims, read=read)])
+        self.assertEqual(code, 1)
+        self.assertEqual(flagged, [f'{NAME} cited: "The cache has one reader, `get`." cites .claims/trees/{COMMIT}/relay/retry.py, which is not in read'])
+        # #298's passing reading at 9141047: "That tree's retry.py", read.
+        claims = [_claim(evidence=f"That tree's retry.py:1 and {copy}:3", tree=f"before {COMMIT[:7]}", kind="past")]
+        read.append(f".claims/trees/{COMMIT}/relay/retry.py")
+        self.assertEqual(self._types([_report(claims=claims, read=read)]), [])
+
+    def test_a_bare_name_is_looked_up_at_the_claims_own_tree_not_its_roles(self) -> None:
+        # #298's run 11 carried five `before` trees; another one's
+        # `retry.py`, read, stood in for the claim's own, which wasn't.
+        other = "9f8e7d6c5b4a39281706f5e4d3c2b1a098765432"
+        copy = self._tree_copy("old\nold\nold\n")
+        for commit, directory in ((COMMIT, "relay"), (other, "relay"), (other, "lib")):
+            (self.root / ".claims" / "trees" / commit / directory).mkdir(parents=True)
+            (self.root / ".claims" / "trees" / commit / directory / "retry.py").write_text("x = 1\n", encoding="utf-8")
+        self.sent[0]["trees"].append(f"before {other} {self.root / '.claims' / 'trees' / other}")
+        claims = [_claim(evidence=f"{copy}:3; retry.py:1", tree=f"before {COMMIT[:7]}", kind="past")]
+        read = ["docs/guide.md", "src/cache.py", copy, f".claims/trees/{other}/relay/retry.py"]
+        code, flagged = self._check([_report(claims=claims, read=read)])
+        self.assertEqual(code, 1)
+        self.assertEqual(flagged, [f'{NAME} cited: "The cache has one reader, `get`." cites .claims/trees/{COMMIT}/relay/retry.py, which is not in read'])
+
+    def test_a_bare_name_of_two_files_at_a_claims_tree_names_no_file(self) -> None:
+        copy = self._tree_copy("old\nold\nold\n")
+        for directory in ("relay", "tests"):
+            (self.root / ".claims" / "trees" / COMMIT / directory).mkdir()
+            (self.root / ".claims" / "trees" / COMMIT / directory / "retry.py").write_text("x = 1\n", encoding="utf-8")
+        claims = [_claim(evidence=f"{copy}:3; retry.py:1", tree=f"before {COMMIT[:7]}", kind="past")]
+        read = ["docs/guide.md", "src/cache.py", copy, f".claims/trees/{COMMIT}/relay/retry.py", f".claims/trees/{COMMIT}/tests/retry.py"]
+        code, flagged = self._check([_report(claims=claims, read=read)])
+        self.assertEqual(code, 1)
+        self.assertEqual(flagged, [f'{NAME} no-file: "The cache has one reader, `get`." cites retry.py, a name several files at its tree share; give its path from the root'])
+
+    def test_a_bare_name_in_a_claim_read_at_the_root_is_left_alone(self) -> None:
+        # A Glob listing, as readings that pass give one.
+        self._tree_copy("old\nold\nold\n")
+        evidence = "src/cache.py:1-20; src/ holds only cache.py and __init__.py"
+        self.assertEqual(self._types([_report(claims=[_claim(evidence=evidence)])]), [])
+
     def test_a_true_claim_whose_evidence_names_no_file_is_flagged(self) -> None:
         # A bare file name names no file: `cache.py` is `src/cache.py`.
         for evidence in ("the docstring says so", "cache.py:3", "src/cache.py:3 and src/gone.py:4"):
