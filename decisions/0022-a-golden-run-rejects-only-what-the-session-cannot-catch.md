@@ -184,6 +184,31 @@ Regraded this way, the 509 runs have no finding not caught. That changes
 what this bar counts as caught after a result, so they too are evidence
 for nothing, and every run above is made afresh under it.
 
+Amended a fourth time by #298, with its runs' result. Every run above
+was made afresh, from 30 November to 1 December 2026, and graded under
+the bar as the third amendment left it. `first` fails: the bound on the
+unit's readings, the arm's only finding carrying trees, is 0.0456, with
+8 of 300 not caught. `resend` passes at 0.0050, and `resend-large` at
+0.0076. So, as fixed above, a unit carrying trees is never batched with
+findings read at the root, and findings re-sent with their trees are
+batched up to four, no more than one of them a unit of more than one
+claim. The check-claims skill never sends trees on a first pass, so the
+first rule changes nothing there, and the second replaces #315's
+amendment's one call per finding re-sent.
+
+0.38.5, made during the runs, has `check-reading` flag a claim read at
+one of its finding's trees whose evidence cites no file there. It
+catches two of `first`'s eight, and one of the unit's two alone.
+Regraded with it, `first` still fails, at 0.0351, and the re-send arms
+pass as before, so it changes no arm's result and nothing is run again.
+Two things the bar doesn't settle are left open. The unit misreads
+about as often alone, 2 of 60, as batched, so `first` failing says more
+about the unit than about the batch. And `resend-large` passes because
+its three single claims, which almost never fail, are pooled with the
+unit, which failed 4 of its 298 readings there, so a batch with the
+unit in it passes where `first` did not. `docs/reading-agent.md` holds
+the runs.
+
 ## Context
 
 0021's bar rejected a size on any one rejecting problem. The agent

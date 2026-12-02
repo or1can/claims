@@ -274,16 +274,16 @@ step's detail follows it.
    the root of one commit's copy, for a claim comparing a state the tree
    names to another.
 
-   Hand the agent that finding again with those trees, and the
-   `tree_line` each was named from, alone: one call per finding, even
-   when several that need trees share subjects. No golden run has
-   batched a reading that needs trees, and a reading batch is only as
-   large as a golden run proves (ADR 0021), so the proven size here is
-   one. A finding with several trees, sent in a batch, has been seen to
-   come back with none of them opened, and `check-reading` doesn't hold
-   `read` to trees, so that can reach a mark. A golden run that batches
-   readings needing trees and passes ADR 0022's bar would lift this.
-   Every other finding's verdicts from the first pass stand.
+   Hand the agent those findings again with their trees, and the
+   `tree_line` each was named from, in reading batches as step 2 joins
+   them, but at most **four findings**, and no more than one of them a
+   unit of more than one claim. That is the size ADR 0022's golden runs
+   of re-sends with trees passed at, #298's amendment records them, and
+   a reading batch is only as large as a golden run proves (ADR 0021).
+   Re-send only the findings that need trees: the same runs failed a
+   unit read at its trees beside findings read at the root, so never
+   add one that doesn't to fill the batch. Every other finding's
+   verdicts from the first pass stand.
 
 6. **Read the evidence.** Read each object's evidence, the kind
    evidence included: a claim read at an old tree on weak evidence is
@@ -303,7 +303,9 @@ step's detail follows it.
      pass's `read` gave in full, at the same tree, stays opened;
    - **`cited`, a claim citing a file that isn't in `read`**, at the
      claim's own tree, or lines outside the lines or section its `read`
-     entry gives, even where its other cited files were read;
+     entry gives, even where its other cited files were read; or a claim
+     read at one of the finding's trees that cites no file in it, such as
+     only the trees either side;
    - **`no-file`, a claim whose evidence names no file:** a bare file
      name, such as `store.py` for `src/store.py` <!-- example -->, names none;
    - **`no-claims`, an object listing no claims:** nothing in its unit
@@ -325,7 +327,8 @@ step's detail follows it.
      against each claim that rests on it, as you do when a re-send
      leaves it unopened again;
    - **`cited`, a file or lines it didn't open:** open the cited lines
-     yourself, with enough around them to settle the claim;
+     yourself, at the claim's own tree, with enough around them to settle
+     the claim;
    - **`no-file`, no file named:** find what settles the claim and open
      that;
    - **something absent or unused:** search the tracked files yourself,

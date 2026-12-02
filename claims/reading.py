@@ -348,7 +348,8 @@ def _claim_flags(report: dict[str, Any], sent: Sent) -> list[Flag]:
     for each `true` one whose evidence names no file, and for each file a
     `true` claim cites, at the claim's own tree, that the report's `read`
     doesn't list, or lines of one outside what its `read` entry gives,
-    whatever else the claim cites was read."""
+    whatever else the claim cites was read, and for each `true` claim read
+    at a tree the finding carries that cites no file in that tree."""
 
     claims = report.get("claims")
     flags: list[Flag] = []
@@ -374,7 +375,19 @@ def _claim_flags(report: dict[str, Any], sent: Sent) -> list[Flag]:
                 flags.append(Flag(sent.name, "cited", f"{quoted} cites {paths[0]}, which is not in read"))
             elif not any(covered):
                 flags.append(Flag(sent.name, "cited", f"{quoted} cites lines of {paths[0]} outside what read gives"))
+        own = _own_trees(str(claim.get("tree", "")), sent.trees)
+        if files and own and not any(p.startswith(f"{TREES}{c}/") for paths, _ in files for p in paths for c in own):
+            flags.append(Flag(sent.name, "cited", f"{quoted} is read at {' and '.join(dict.fromkeys(c[:7] for c in own))} but cites no file there"))
     return flags
+
+
+def _own_trees(tree: str, trees: Trees) -> list[str]:
+    """The commits of `trees` a claim's `tree` field names, by commit where
+    it gives one, else by role; none when it names the root."""
+
+    if "root" in tree:
+        return []
+    return [c for _, c in trees if c[:7] in tree] or [c for role, c in trees if re.search(rf"\b{role}\b", tree)]
 
 
 def _quoted(claim: dict[str, Any]) -> str:
