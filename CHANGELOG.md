@@ -11,6 +11,15 @@ reached you, not just that one was pushed upstream.
 
 ## [Unreleased]
 
+## [0.38.7] - 2026-12-02
+
+- Fixed: in a `true` claim read at one of the finding's trees,
+  `check-reading` reads a bare file name such as `retry.py` as the one
+  file of that name in the tree, so citing a file only searched there is
+  flagged `cited` when it isn't in `read`. Before, the name was dropped,
+  and the claim passed on the other files it cited. A bare name several
+  files in the tree share is flagged `no-file`, naming it.
+
 ## [0.38.6] - 2026-12-02
 
 - Fixed: `check-reading` flags, as `read`, a `read` entry whose own note

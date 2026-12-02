@@ -24,7 +24,9 @@ neither can find a file or a line in a report that the other misses.
 A path in a report is given from the root, or in a tree, as
 `.claims/trees/<commit>/` and the path, or as the path beside the tree's
 role or commit. A bare file name names a file only where the root holds
-it under that name, so `store.py` for `src/store.py` names no file.
+it under that name, so `store.py` for `src/store.py` names no file,
+except in a claim read at a tree, where it names the one file of that
+name in that tree (#327).
 """
 
 from __future__ import annotations
@@ -131,12 +133,15 @@ def _lines(match: re.Match[str]) -> set[int]:
     return lines
 
 
-def cited(evidence: str, tree: str, root: Path, trees: Trees) -> tuple[list[tuple[list[str], set[int]]], list[str]]:
+def cited(evidence: str, tree: str, root: Path, trees: Trees) -> tuple[list[tuple[list[str], set[int]]], list[str], list[str]]:
     """Each file `evidence` cites, with the lines of it, if it gives any, and
     each path it cites lines of that is no file. A file is every path it may
     be at: in each of `trees` that `tree`, a claim's own `tree` field,
     names, in the root when it names that or no tree, or else in the root,
-    for a file the trees don't hold."""
+    for a file the trees don't hold. A bare file name found nowhere as
+    written, in a claim read at a tree, is the one file of that name in
+    the trees `tree` names by commit, or else by role (#327). Last, each
+    bare name several files there share, which names none of them."""
 
     named = [c for role, c in trees if re.search(rf"\b{role}\b|{c[:7]}", tree)]
     places = [f"{TREES}{commit}/" for commit in named]
@@ -144,17 +149,26 @@ def cited(evidence: str, tree: str, root: Path, trees: Trees) -> tuple[list[tupl
         places.append("")
     found: list[tuple[list[str], set[int]]] = []
     missing: list[str] = []
+    ambiguous: list[str] = []
+    own = [f"{TREES}{commit}/" for commit in _own_trees(tree, trees)]
     for match in CITED_RE.finditer(evidence):
         path = relative(match["path"], root)
         paths = [p + path for p in places if (root / p / path).is_file()]
         if not paths and (root / path).is_file():
             paths = [path]
+        if not paths and "/" not in path and own:
+            inner = {f.relative_to(root / p).as_posix() for p in own for f in (root / p).rglob(path) if f.is_file()}
+            if len(inner) == 1:
+                paths = [p + i for i in inner for p in own if (root / p / i).is_file()]
+            elif inner:
+                ambiguous.append(path)
+                continue
         if not paths or path.startswith(("/", "..")):
             if match["mark"] in {":", "#"}:
                 missing.append(path)
             continue
         found.append((paths, _lines(match)))
-    return found, missing
+    return found, missing, ambiguous
 
 
 @dataclass(frozen=True)
@@ -358,7 +372,7 @@ def _subject_copies(report: dict[str, Any], report_read: Sequence[str], sent: Se
         if not isinstance(claim, dict) or claim.get("verdict") != "true":
             continue
         own = _own_trees(str(claim.get("tree", "")), sent.trees)
-        files, _ = cited(str(claim.get("evidence", "")), str(claim.get("tree", "")), sent.root, sent.trees)
+        files, *_ = cited(str(claim.get("evidence", "")), str(claim.get("tree", "")), sent.root, sent.trees)
         for paths, _ in files:
             at_own = [p for p in paths if any(p.startswith(f"{TREES}{c}/") for c in own)]
             if not at_own:
@@ -429,8 +443,10 @@ def _claim_flags(report: dict[str, Any], sent: Sent) -> list[Flag]:
             flags.append(Flag(sent.name, "not-checked", detail))
         if claim.get("verdict") != "true":
             continue
-        files, missing = cited(str(claim.get("evidence", "")), str(claim.get("tree", "")), sent.root, sent.trees)
-        if missing or not files:
+        files, missing, ambiguous = cited(str(claim.get("evidence", "")), str(claim.get("tree", "")), sent.root, sent.trees)
+        for name in dict.fromkeys(ambiguous):
+            flags.append(Flag(sent.name, "no-file", f"{quoted} cites {name}, a name several files at its tree share; give its path from the root"))
+        if missing or not (files or ambiguous):
             flags.append(Flag(sent.name, "no-file", f"{quoted} has evidence naming no file: {claim.get('evidence', '')!r}"))
         for paths, lines in files:
             covered = {p: c for p in paths if (c := _covered(p, lines or set(), _read_of(report), sent)) is not None}

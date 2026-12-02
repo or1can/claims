@@ -192,7 +192,9 @@ exits 1 when it flags any, 0 when it flags none, and 2 when it can't
 read either file. An object naming no finding sent is flagged as `(not
 sent)`. A path in the output is read from the root, or in a tree under
 `.claims/trees/`, or beside the tree's role or commit; a bare file name,
-such as `store.py` for `src/store.py` <!-- example -->, names no file. Its types are:
+such as `store.py` for `src/store.py` <!-- example -->, names no file,
+except in a `true` claim read at one of the finding's trees, where it
+names the one file of that name in that tree. Its types are:
 
 - `matching`: a finding with no object or two, or an object naming a
   finding not sent. The finding is re-sent alone. An object naming a line
@@ -210,7 +212,9 @@ such as `store.py` for `src/store.py` <!-- example -->, names no file. Its types
 - `cited`: a `true` claim citing a file not in `read` at the claim's own
   tree, or lines outside what its `read` entry gives, or a `true` claim
   read at one of the finding's trees citing no file in that tree.
-- `no-file`: a `true` claim whose evidence names no file.
+- `no-file`: a `true` claim whose evidence names no file, or, read at
+  one of the finding's trees, gives a bare file name several files in
+  that tree share; the flag names it, for its path from the root.
 - `no-claims`: an object listing no claims. The finding is re-sent
   alone.
 - `not-checked`: a claim the agent reports `not checked`, with its
@@ -509,8 +513,9 @@ python3 scripts/run_reading_agent_golden.py --saved <first> --alone <alone>
 The runs recorded below were made under
 [ADR 0021](../decisions/0021-a-reading-batch-is-only-as-large-as-a-golden-run-proves.md)'s
 earlier bar, and are evidence for nothing under this one, except the
-runs of sizes 5 and 10 that follow size 10's third measurement, and the
-readings of an expired mark's context after them, which are this bar's.
+runs of sizes 5 and 10 that follow size 10's third measurement, the
+readings of an expired mark's context after them, and the large unit's
+three arms and its findings alone, which are this bar's.
 
 ### The runs
 
