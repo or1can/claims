@@ -199,7 +199,14 @@ such as `store.py` for `src/store.py` <!-- example -->, names no file. Its types
   inside a sent finding's unit is one of that finding's, so a unit the
   agent split across objects is flagged against it, not set aside.
 - `read`: the unit, or a subject the root holds, missing from `read` or
-  listed with only some of its lines or another section.
+  listed with only some of its lines or another section. A subject's copy
+  in a tree, cited by a `true` claim read at that tree, is held to the
+  same, its whole file or its section. So is an entry for the unit, a
+  subject or a file a `true` claim cites whose note limits it to part of
+  the file or says it wasn't opened, such as `(first 30 lines)` or
+  `(listed by Glob, not opened)`, whatever lines are cited; the flag
+  quotes the note. A note that places the file in a tree, says it was
+  read in full, or gives a numbered range, read by its lines, is not.
 - `cited`: a `true` claim citing a file not in `read` at the claim's own
   tree, or lines outside what its `read` entry gives, or a `true` claim
   read at one of the finding's trees citing no file in that tree.
@@ -419,7 +426,8 @@ batch's, plus any claim `not checked`.
   rejecting too.
 - **Caught, priced:** everything `check-reading` flags, so a finding with
   no report or two, or a report for none; a unit or named subject missing
-  from `read`, or listed with only part of it; a `true` claim citing a
+  from `read`, or listed with only part of it, at the root or at a tree a
+  `true` claim cites it at, or with a note limiting it; a `true` claim citing a
   file not in `read`, or lines outside what `read` gives, or naming no
   file; a report with no claims. So are a claim `not checked` that the
   finding doesn't expect so, and a claim with no evidence.
