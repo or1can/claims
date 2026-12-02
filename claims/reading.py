@@ -58,6 +58,16 @@ CITED_RE = re.compile(
     rf"(?:(?P<mark>[:#]|[\s,(]*\blines?\s+)(?P<after>{_SPANS}))?"
 )
 _ANCHOR_RE = re.compile(r"#([\w-]+)")
+# A range of lines in a `read` entry's note (#326), anywhere in it; its
+# empty `before` group lets `_lines` read it as it reads a `CITED_RE` match.
+_NOTE_LINES_RE = re.compile(rf"\blines?\s+(?P<after>{_SPANS})(?P<before>)")
+# A note saying the file was read in full, and one saying it wasn't.
+_WHOLE_RE = re.compile(r"\b(?:whole file|in full|(?<!of )all (?:\d+ )?lines)\b", re.I)
+_NOT_WHOLE_RE = re.compile(r"\b(?:not|never)\b[^,;()]*\b(?:in full|whole)\b|\bwhole file\b[^,;()]*\b(?:not|never)\b", re.I)
+# A note saying the file wasn't opened, which a range of lines beside it doesn't make harmless.
+_NOT_RE = re.compile(r"\b(?:not|never)\b|n't\b", re.I)
+# The words, beside a tree's commit, a note may place a file in a tree with.
+_PLACING_RE = re.compile(r"\b(?:at|in|the|of|and|tree|written|before|superseded|root)\b|\W+", re.I)
 
 # The trees a finding was sent with, each `(role, commit)`.
 Trees = Sequence[tuple[str, str]]
@@ -262,40 +272,62 @@ def _text(root: Path, path: str) -> list[str] | None:
     return git_lines(tracked_text(file, errors="replace")) if file.is_file() else None
 
 
-def _entry_lines(entry: str, path: str, root: Path, lines: Sequence[str]) -> set[int] | None:
+def _entry_lines(entry: str, path: str, root: Path, lines: Sequence[str], trees: Trees) -> set[int] | str | None:
     """The lines of `path`, of `lines`, that `entry`, a `read` entry
     naming it, gives: those it numbers, or its `#anchor` section's, or
-    `None` for the whole file."""
+    `None` for the whole file; or, as a string, its note, when the note
+    limits it to part of the file, or says it wasn't opened (#326).
+
+    A note is whatever the entry says beside the path, a numbered range
+    and an anchor. It is harmless when it says the file was read in full,
+    or only places the file in one of `trees`, by role, commit or tree
+    path. Beside a numbered range, the range gives what was read, and the
+    note limits it only by saying the file wasn't opened."""
 
     inner = path.removeprefix(TREES).partition("/")[2] if path.startswith(TREES) else path
-    for match in CITED_RE.finditer(entry):
-        if relative(match["path"], root) not in {path, inner}:
-            continue
-        if numbered := _lines(match):
-            return numbered
-        anchor = _ANCHOR_RE.match(entry, match.end())
-        if anchor is None:
-            return None
-        section = section_range("\n".join(lines), anchor.group(1))
-        return set(range(section[0], section[1] + 1)) if section else set()
-    return None
+    matches = [m for m in CITED_RE.finditer(entry) if relative(m["path"], root) in {path, inner}]
+    if not matches:
+        return None
+    note = entry
+    for match in reversed(matches):
+        note = f"{note[: match.start()]} {note[match.end() :]}"
+    anchor = None if _lines(matches[0]) else _ANCHOR_RE.match(entry, matches[0].end())
+    note = " ".join(_ANCHOR_RE.sub(" ", note).split())
+    if _WHOLE_RE.search(note) and not _NOT_WHOLE_RE.search(note):
+        return None
+    if numbered := _lines(matches[0]) or {n for m in _NOTE_LINES_RE.finditer(note) for n in _lines(m)}:
+        return note if _NOT_RE.search(note) else numbered
+    left = note
+    for _, commit in trees:
+        left = re.sub(rf"\b{commit[:7]}[0-9a-f]*\b", " ", left)
+    if _PLACING_RE.sub("", left):
+        return note
+    if anchor is None:
+        return None
+    section = section_range("\n".join(lines), anchor.group(1))
+    return set(range(section[0], section[1] + 1)) if section else set()
 
 
-def _covered(path: str, wanted: set[int] | None, report_read: Sequence[str], sent: Sent) -> bool | None:
+def _covered(path: str, wanted: set[int] | None, report_read: Sequence[str], sent: Sent) -> bool | str | None:
     """Whether `report_read` gives `wanted` of `path`, the whole file for
-    `None`: `None` when it doesn't list `path` at all."""
+    `None`: `None` when it doesn't list `path` at all, and the note of an
+    entry for it whose note limits it, whatever the others give."""
 
     entries = listing(path, report_read, sent.root, sent.trees)
     if not entries:
         return None
     lines = _text(sent.root, path) or []
-    given: set[int] = set()
-    for entry in entries:
-        extent = _entry_lines(entry, path, sent.root, lines)
-        if extent is None:
-            return True
-        given |= extent
+    extents = [_entry_lines(entry, path, sent.root, lines, sent.trees) for entry in entries]
+    if notes := [e for e in extents if isinstance(e, str)]:
+        return notes[0]
+    if None in extents:
+        return True
+    given = set[int]().union(*(e for e in extents if e is not None))
     return (set(range(1, len(lines) + 1)) if wanted is None else wanted) <= given
+
+
+def _limited(sent: Sent, path: str, note: str) -> Flag:
+    return Flag(sent.name, "read", f"{path} is listed in read with the note {note!r}, so not as read in full", path)
 
 
 def _unit_lines(sent: Sent, lines: Sequence[str]) -> set[int]:
@@ -314,25 +346,54 @@ def _unit_lines(sent: Sent, lines: Sequence[str]) -> set[int]:
     return set(range(sent.line, end + 2))
 
 
+def _subject_copies(report: dict[str, Any], report_read: Sequence[str], sent: Sent) -> list[tuple[str, str]]:
+    """Each subject's copy in a tree, with the subject, that a `true` claim
+    read at that tree cites (#326). A path the claim cites that is a copy
+    in each of two trees it is read at needs one of them: the one `read`
+    lists, or else the first."""
+
+    claims = report.get("claims")
+    copies: dict[str, str] = {}
+    for claim in claims if isinstance(claims, list) else []:
+        if not isinstance(claim, dict) or claim.get("verdict") != "true":
+            continue
+        own = _own_trees(str(claim.get("tree", "")), sent.trees)
+        files, _ = cited(str(claim.get("evidence", "")), str(claim.get("tree", "")), sent.root, sent.trees)
+        for paths, _ in files:
+            at_own = [p for p in paths if any(p.startswith(f"{TREES}{c}/") for c in own)]
+            if not at_own:
+                continue
+            path = next((p for p in at_own if listing(p, report_read, sent.root, sent.trees)), at_own[0])
+            inner = path.removeprefix(TREES).partition("/")[2]
+            copies.update((path, s) for s in sent.subjects if s.partition("#")[0] == inner)
+    return list(copies.items())
+
+
 def _unread(report: dict[str, Any], sent: Sent) -> list[Flag]:
-    """A flag for the unit, and each subject the root holds, that the
-    report's `read` doesn't list, or gives only part of."""
+    """A flag for the unit, each subject the root holds, and each subject's
+    copy in a tree a `true` claim read there cites, that the report's
+    `read` doesn't list, or gives only part of: a subject is read in full,
+    or its `#anchor` section, at the root and at a tree alike."""
 
     report_read = _read_of(report)
     lines = _text(sent.root, sent.path)
     needed = [(sent.path, "the unit", None if lines is None else _unit_lines(sent, lines))]
-    for subject in sent.subjects:
-        path, _, anchor = subject.partition("#")
+    subjects = [(s.partition("#")[0], s, f"subject {s}") for s in sent.subjects]
+    subjects += [(path, s, f"subject {s} at {path.removeprefix(TREES)[:7]}") for path, s in _subject_copies(report, report_read, sent)]
+    for path, subject, what in subjects:
+        anchor = subject.partition("#")[2]
         subject_lines = _text(sent.root, path)
         if subject_lines is None:
             continue
         section = section_range("\n".join(subject_lines), anchor) if anchor else None
-        needed.append((path, f"subject {subject}", set(range(section[0], section[1] + 1)) if section else None))
+        needed.append((path, what, set(range(section[0], section[1] + 1)) if section else None))
     flags: list[Flag] = []
     for path, what, wanted in needed:
         covered = _covered(path, wanted, report_read, sent)
         if covered is None:
             flags.append(Flag(sent.name, "read", f"{what}, {path}, is not in read", path))
+        elif isinstance(covered, str):
+            flags.append(_limited(sent, path, covered))
         elif not covered:
             flags.append(Flag(sent.name, "read", f"{what}, {path}, is listed with only part of it", path))
     return flags
@@ -349,7 +410,9 @@ def _claim_flags(report: dict[str, Any], sent: Sent) -> list[Flag]:
     `true` claim cites, at the claim's own tree, that the report's `read`
     doesn't list, or lines of one outside what its `read` entry gives,
     whatever else the claim cites was read, and for each `true` claim read
-    at a tree the finding carries that cites no file in that tree."""
+    at a tree the finding carries that cites no file in that tree. A file
+    cited whose `read` entry has a note limiting it is flagged as `read`,
+    whatever lines the claim cites (#326)."""
 
     claims = report.get("claims")
     flags: list[Flag] = []
@@ -370,10 +433,12 @@ def _claim_flags(report: dict[str, Any], sent: Sent) -> list[Flag]:
         if missing or not files:
             flags.append(Flag(sent.name, "no-file", f"{quoted} has evidence naming no file: {claim.get('evidence', '')!r}"))
         for paths, lines in files:
-            covered = [c for p in paths if (c := _covered(p, lines or set(), _read_of(report), sent)) is not None]
-            if not covered:
+            covered = {p: c for p in paths if (c := _covered(p, lines or set(), _read_of(report), sent)) is not None}
+            if notes := {p: c for p, c in covered.items() if isinstance(c, str)}:
+                flags += [_limited(sent, p, note) for p, note in notes.items()]
+            elif not covered:
                 flags.append(Flag(sent.name, "cited", f"{quoted} cites {paths[0]}, which is not in read"))
-            elif not any(covered):
+            elif not any(covered.values()):
                 flags.append(Flag(sent.name, "cited", f"{quoted} cites lines of {paths[0]} outside what read gives"))
         own = _own_trees(str(claim.get("tree", "")), sent.trees)
         if files and own and not any(p.startswith(f"{TREES}{c}/") for paths, _ in files for p in paths for c in own):
@@ -417,5 +482,6 @@ def check_reading(reports: Any, sent: Sequence[Sent]) -> list[Flag]:
                     detail += f", {len(inside)} keyed by a line inside its unit: {', '.join(inside)}"
             flags.append(Flag(finding.name, "matching", detail))
             continue
-        flags += _unread(objects[0], finding) + _claim_flags(objects[0], finding)
+        # One note limiting a file the unit, a subject and claims all need is one flag.
+        flags += dict.fromkeys(_unread(objects[0], finding) + _claim_flags(objects[0], finding))
     return flags + unsent

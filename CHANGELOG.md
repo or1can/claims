@@ -11,6 +11,16 @@ reached you, not just that one was pushed upstream.
 
 ## [Unreleased]
 
+## [0.38.6] - 2026-12-02
+
+- Fixed: `check-reading` flags, as `read`, a `read` entry whose own note
+  admits only part of the file was read, or that it wasn't opened, such
+  as `(first 30 lines)` or `(listed by Glob, not opened)`; the flag quotes
+  the note. Before, any note it didn't recognise counted as a full read.
+- Fixed: a subject cited by a `true` claim read at one of the finding's
+  trees has to be read in full at that tree too, as at the root. Before,
+  reading only the cited lines of the tree's copy passed.
+
 ## [0.38.5] - 2026-12-01
 
 - Fixed: `check-reading` flags, as `cited`, a `true` claim read at one of

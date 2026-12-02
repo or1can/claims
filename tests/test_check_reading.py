@@ -194,9 +194,108 @@ class CheckReadingTests(unittest.TestCase):
         for entry in (f".claims/trees/{COMMIT}/src/cache.py", f"src/cache.py (before {COMMIT[:7]})", f"{tree}/cache.py"):
             report = _report(claims=claims, read=["docs/guide.md", "src/cache.py", entry])
             self.assertEqual(self._types([report]), [], entry)
-        # The root's own copy is a different file from the tree's.
-        self.assertEqual(self._types([_report(claims=claims)]), ["cited"])
+        # The root's own copy is a different file from the tree's, and a
+        # subject's copy a claim cites at its tree is read there too (#326).
+        self.assertEqual(self._types([_report(claims=claims)]), ["read", "cited"])
 
+
+    def _tree_copy(self, text: str) -> str:
+        """`src/cache.py` copied into a `before` tree as `text`; its path in the tree."""
+
+        tree = self.root / ".claims" / "trees" / COMMIT / "src"
+        tree.mkdir(parents=True)
+        (tree / "cache.py").write_text(text, encoding="utf-8")
+        self.sent[0]["trees"] = [f"before {COMMIT} {tree.parent}"]
+        return f".claims/trees/{COMMIT}/src/cache.py"
+
+    def test_a_subject_cited_at_a_tree_is_read_there_in_full(self) -> None:
+        # #326: #298's run cited lines 1-30 of a 60-line subject at a
+        # tree, read only those, and nothing was flagged.
+        copy = self._tree_copy("".join(f"old {n}\n" for n in range(1, 61)))
+        claims = [_claim(evidence=f"{copy}:1-30", tree=f"before {COMMIT[:7]}", kind="past")]
+        for entry in (f"{copy} (first 30 lines)", f"{copy} (lines 1-30)", f"{copy}:1-30"):
+            report = _report(claims=claims, read=["docs/guide.md", "src/cache.py", entry])
+            self.assertEqual(self._types([report]), ["read"], entry)
+        for entry in (copy, f"{copy}:1-60", f"src/cache.py at before {COMMIT[:7]}"):
+            report = _report(claims=claims, read=["docs/guide.md", "src/cache.py", entry])
+            self.assertEqual(self._types([report]), [], entry)
+
+    def test_a_subject_cited_at_either_of_two_trees_is_read_at_one(self) -> None:
+        # #298's runs: a claim read at two trees citing the bare path,
+        # which names either tree's copy; one read in full is enough.
+        other = "9f8e7d6c5b4a39281706f5e4d3c2b1a098765432"
+        copy = self._tree_copy("old\nold\nold\n")
+        (self.root / ".claims" / "trees" / other / "src").mkdir(parents=True)
+        (self.root / ".claims" / "trees" / other / "src" / "cache.py").write_text("older\n", encoding="utf-8")
+        self.sent[0]["trees"].append(f"written {other} {self.root / '.claims' / 'trees' / other}")
+        claims = [_claim(evidence="src/cache.py:3", tree=f"before {COMMIT[:7]} (written {other[:7]})", kind="past")]
+        self.assertEqual(self._types([_report(claims=claims, read=["docs/guide.md", "src/cache.py", copy])]), [])
+        self.assertEqual(self._types([_report(claims=claims, read=["docs/guide.md", "src/cache.py", f"{copy}:3"])]), ["read"])
+
+    def test_a_read_entry_whose_note_limits_it_is_flagged_by_its_note(self) -> None:
+        # #326: the unit, a subject, and a file a true claim cites, each
+        # listed with a note admitting it was only partly read, or not opened.
+        (self.root / "src" / "other.py").write_text("x = 1\ny = 2\n", encoding="utf-8")
+        claims = [_claim(), _claim(evidence="src/other.py:2")]
+        limiting = (
+            "(partial)",
+            "(listed by Glob, not opened)",
+            "(not a named subject; read to resolve the constants)",
+            "(not read in full)",
+            "(whole file not opened)",
+            "(first 30 of all 60 lines)",
+            "(only)",
+        )
+        for note in limiting:
+            for path in ("docs/guide.md", "src/cache.py", "src/other.py"):
+                read = [f"{p} {note}" if p == path else p for p in ("docs/guide.md", "src/cache.py", "src/other.py")]
+                code, flagged = self._check([_report(claims=claims, read=read)])
+                self.assertEqual(code, 1)
+                self.assertEqual(len(flagged), 1, (path, note, flagged))
+                self.assertTrue(flagged[0].startswith(f"{NAME} read: "), flagged)
+                self.assertIn(path, flagged[0])
+                self.assertIn(note, flagged[0])
+
+    def test_a_note_that_places_a_file_or_reads_it_in_full_is_harmless(self) -> None:
+        copy = self._tree_copy("old\nold\nold\n")
+        claims = [_claim(), _claim(evidence=f"{copy}:3", tree=f"before {COMMIT[:7]}", kind="past")]
+        harmless = [
+            "src/cache.py (whole file)",
+            "src/cache.py (read in full)",
+            "src/cache.py (not a named subject, but opened in full)",
+            "src/cache.py (the Eviction section and the whole file)",
+        ]
+        for entry in harmless:
+            self.assertEqual(self._types([_report(read=["docs/guide.md", entry])]), [], entry)
+        placed = [
+            f"src/cache.py at before {COMMIT[:7]}",
+            f"src/cache.py at before tree {COMMIT[:7]}",
+            f"src/cache.py (before tree {COMMIT[:7]})",
+            f"src/cache.py at tree {COMMIT[:7]}",
+            f"src/cache.py at {COMMIT}",
+            f"{COMMIT[:7]} tree: src/cache.py",
+            f"src/cache.py at before {COMMIT[:7]} ({copy})",
+        ]
+        for entry in placed:
+            report = _report(claims=claims, read=["docs/guide.md", "src/cache.py", entry])
+            self.assertEqual(self._types([report]), [], entry)
+
+    def test_a_numbered_note_is_read_by_its_lines(self) -> None:
+        self.sent[0]["subjects"] = []
+        numbered = (
+            "src/cache.py (lines 3-9)",
+            "src/cache.py (lines 3-9 only)",
+            "src/cache.py (Eviction section, lines 3-9)",
+            "src/cache.py (lines 3-9, the unit and its step)",
+        )
+        for entry in numbered:
+            report = _report(claims=[_claim(evidence="src/cache.py:4-8")], read=["docs/guide.md", entry])
+            self.assertEqual(self._types([report]), [], entry)
+            report = _report(claims=[_claim(evidence="src/cache.py:8-12")], read=["docs/guide.md", entry])
+            self.assertEqual(self._types([report]), ["cited"], entry)
+        # A range doesn't make a note saying the file wasn't opened harmless.
+        report = _report(claims=[_claim(evidence="src/cache.py:4-8")], read=["docs/guide.md", "src/cache.py (lines 3-9, not opened)"])
+        self.assertEqual(self._types([report]), ["read"])
 
     def test_a_claim_read_at_a_tree_has_to_cite_a_file_there(self) -> None:
         # #298's run 10: a past claim read at one tree, citing only the
